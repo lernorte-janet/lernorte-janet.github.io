@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gerade Prismen</title>
+<meta name="description" content="Gerades Prisma – ja oder nein? 36 drehbare Körper. Dazu: Wie dreht sich das Prisma? Kippen und drehen in 3 Stufen.">
+<style>
+:root{
+  --paper:#FAFBF7; --grid:#E3E9EF; --ink:#1D2B4A; --soft:#5B6782;
+  --marker:#FFD84D; --on-marker:#1D2B4A; --ok:#2F8F5B; --bad:#C93C3C;
+  --card:#FFFFFF; --line:#C9D3DE; --key-press:#EEF2F7;
+  --blue:#2E6BC6; --blue-bg:#E6EEFA; --orange:#C46A12;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#141A26; --grid:#1D2535; --ink:#E8EDF7; --soft:#9AA6BF;
+    --marker:#E8B923; --on-marker:#1D2B4A; --ok:#4CC38A; --bad:#F07878;
+    --card:#1B2333; --line:#34415B; --key-press:#2B374F;
+    --blue:#7FAEF0; --blue-bg:#1E2B44; --orange:#F0A65A;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;min-height:100%}
+body{
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;color:var(--ink);
+  font-family:"Avenir Next","Avenir","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:18px;line-height:1.45;-webkit-tap-highlight-color:transparent;
+}
+main{max-width:720px;margin:0 auto;padding:20px 18px 48px}
+a{color:var(--soft)}
+.home{display:inline-block;font-size:15px;margin-bottom:14px}
+h1{font-size:40px;line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:22px;margin:26px 0 8px}
+.intro{margin:0 0 18px;color:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.pr{color:var(--blue)} .py{color:var(--orange)}
+
+/* Start */
+.mods{display:grid;gap:12px}
+.mod{display:grid;grid-template-columns:44px 1fr auto;gap:2px 14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;width:100%}
+.mod:active{background:var(--key-press)}
+.num{grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--marker);color:var(--on-marker);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.num.learn{background:var(--blue);color:var(--paper)}
+.num.test{background:var(--ink);color:var(--paper)}
+.mod b{font-size:19px}
+.mod small{grid-column:2;color:var(--soft);font-size:15px;line-height:1.3}
+.stars{grid-row:span 2;font-size:20px;letter-spacing:1px;color:var(--line);white-space:nowrap}
+.stars .s,.bigstars .s{color:#E8B923}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ghost{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-size:16px;color:var(--soft)}
+.status{font-weight:600;font-size:16px;text-align:right}
+.progress{height:8px;border-radius:4px;background:var(--line);margin:12px 0 0;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
+.question{font-size:23px;font-weight:600;line-height:1.25;margin:4px 0 8px;text-align:center}
+.question em{font-style:normal;background:linear-gradient(transparent 55%,var(--marker) 55%);padding:0 3px}
+@media (prefers-color-scheme:dark){.question em{background:linear-gradient(transparent 70%,rgba(232,185,35,.45) 70%)}}
+.fb{text-align:center;font-size:21px;font-weight:600;margin:12px 0 4px}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)} .fb.tip{color:var(--orange);font-size:18px}
+.explain{max-width:520px;margin:6px auto 0;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:17px;text-align:center}
+.explain:empty{display:none}
+.next{display:block;width:100%;max-width:420px;margin:14px auto 0;padding:15px;border:0;border-radius:16px;background:var(--ink);color:var(--paper);font-size:21px;font-weight:700}
+.next.second{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.score{font-size:clamp(48px,12vw,76px);font-weight:700;line-height:1;margin:24px 0 6px}
+.bigstars{font-size:44px;letter-spacing:4px;color:var(--line)}
+.msg{font-size:22px;margin:6px 0 16px}
+
+canvas{display:block;width:100%;max-width:380px;aspect-ratio:1;margin:0 auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:4px 8px}
+.hint{text-align:center;color:var(--soft);font-size:15px;margin:4px 0 8px}
+.jn{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:460px;margin:14px auto 0}
+.jn button{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:14px 6px;font-size:24px;font-weight:700}
+.jn button:active{background:var(--key-press)}
+.jn .ok{border-color:var(--ok);color:var(--ok)} .jn .bad{border-color:var(--bad);color:var(--bad)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duo .box{text-align:center;padding:8px} .duo canvas{max-width:230px;cursor:default;touch-action:auto}
+.duo b{display:block;line-height:1.25} .duo small{display:block;color:var(--soft);font-size:15px;line-height:1.3}
+.gut{color:var(--ok)} .sch{color:var(--bad)}
+.steps{margin:0;padding-left:24px} .steps li{margin:6px 0}
+@media(max-width:430px){.stars{font-size:17px}}
+.leg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.leg button{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 4px 8px;font-size:15px;line-height:1.25}
+.leg b{font-size:21px;display:block}
+.leg canvas,.pair canvas,.chain canvas{cursor:inherit;touch-action:auto}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:8px}
+.pair .box{padding:4px 2px;min-width:0;text-align:center} .pair h3{margin:2px 0 0;font-size:16px;color:var(--soft)}
+.circ{width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+.circ.ok{border-color:var(--ok);color:var(--ok)} .circ.bad{border-color:var(--bad);color:var(--bad)}
+.chain{display:flex;align-items:center;justify-content:center;gap:2px;margin:6px 0 10px} .chain:empty{display:none}
+.chain div{flex:1 1 0;max-width:120px;min-width:0;border:2px solid transparent;border-radius:10px} .chain .on{border-color:var(--marker);background:var(--card)}
+.chain span{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;background:var(--card)}
+.chain span.on{border-color:var(--ink);background:var(--marker);color:var(--on-marker)} .chain span.ok{border-color:var(--ok);color:var(--ok)} .chain span.bad{border-color:var(--bad);color:var(--bad)}
+.mv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:560px;margin:12px auto 0}
+.mv button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:9px 10px;font-size:16px;line-height:1.2}
+.mv b{font-size:23px;min-width:22px} .mv button:active{background:var(--key-press)} .mv button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<main>
+<section id="setup">
+  <a class="home" href="/">Zur Startseite</a>
+  <h1>Gerade Prismen</h1>
+  <p class="intro">Erkenne gerade Prismen und finde heraus, wie sie bewegt wurden.</p>
+  <div class="card">
+    <h2 style="margin-top:0">So prüfst du einen Körper</h2>
+    <ol class="steps">
+      <li>Suche <b>zwei gleiche Flächen</b>, die <b>parallel</b> sind. Das sind Grundfläche und Deckfläche.</li>
+      <li>Sind <b>alle anderen Flächen Rechtecke</b>?</li>
+    </ol>
+    <p style="margin:8px 0 0">Zweimal Ja: Es ist ein <b>gerades Prisma</b>. Es darf auch liegen.</p>
+  </div>
+  <div class="duo" id="ex3" style="margin-bottom:14px"></div>
+  <h2>Gerades Prisma – ja oder nein?</h2>
+  <div class="mods" id="mods"></div>
+  <h2>Prismen bewegen</h2>
+  <button class="mod" id="toM"><span class="num learn">↻</span><b>Wie dreht sich das Prisma?</b><span></span><small>Das Prisma wird gekippt oder gedreht. Finde die Bewegung.</small></button>
+</section>
+<section id="mlist" hidden>
+  <button class="ghost" id="mBack">← Zurück</button>
+  <h1 style="margin-top:14px">Wie dreht sich das Prisma?</h1>
+  <p class="intro">Es gibt 6 Bewegungen. Tippe auf eine Bewegung und schaue zu. Bei U und G schaust du von oben auf das Prisma.</p>
+  <div class="leg" id="leg"></div>
+  <h2>Übung</h2>
+  <p style="margin:0 0 10px">Vergleiche das Prisma vorher und nachher. Wie wurde es bewegt?</p>
+  <div class="mods" id="mmods"></div>
+</section>
+<section id="mgame" hidden>
+  <div class="bar"><button class="ghost" id="mQuit">Beenden</button><div class="status" id="mStat"></div></div>
+  <div class="progress"><span id="mProg"></span></div>
+  <p class="question" style="margin-top:14px">Wie wurde das Prisma <em>bewegt</em>?</p>
+  <div class="chain" id="chain"></div>
+  <div class="pair"><div class="box"><h3>vorher</h3><canvas id="mA" role="img" aria-label="Prisma vorher"></canvas></div><div class="circ" id="circ">?</div><div class="box"><h3>nachher</h3><canvas id="mB" role="img" aria-label="Prisma nachher"></canvas></div></div>
+  <div class="fb" id="mFb" aria-live="polite"></div>
+  <div class="mv" id="mv"></div>
+  <button class="next" id="mNext" hidden></button>
+</section>
+<section id="game" hidden>
+  <div class="bar"><button class="ghost" id="quit">Beenden</button><div class="status" id="status"></div></div>
+  <div class="progress"><span id="prog"></span></div>
+  <p class="question" id="q" style="margin-top:14px"></p>
+  <div class="box"><canvas id="cv" role="img" aria-label="Körper zum Drehen"></canvas></div>
+  <p class="hint">Ziehe am Körper, um ihn zu drehen.</p>
+  <div class="jn" id="jn"><button data-a="1">Ja</button><button data-a="0">Nein</button></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="explain" id="ex"></div>
+  <button class="next" id="next" hidden></button>
+</section>
+<section id="result" hidden>
+  <div class="score" id="rScore"></div>
+  <div class="bigstars" id="rStars"></div>
+  <p class="msg" id="rMsg"></p>
+  <button class="next" id="rAgain">Nochmals üben</button>
+  <button class="next second" id="rHome">Zurück zur Auswahl</button>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), rad=d=>d*Math.PI/180;
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j])),app=(M,v)=>M.map(r=>dot(r,v));
+const RX=d=>{const c=Math.cos(rad(d)),s=Math.sin(rad(d));return[[1,0,0],[0,c,-s],[0,s,c]];},RY=d=>{const c=Math.cos(rad(d)),s=Math.sin(rad(d));return[[c,0,s],[0,1,0],[-s,0,c]];};
+
+/* ---------- Körper im 6×6×6-Gitter ---------- */
+/* Achse: y = steht, z = Grundfläche vorne, x = Grundfläche rechts */
+const put={y:(u,v,h)=>[u,h,v],z:(u,v,h)=>[u,v,h],x:(u,v,h)=>[h,v,u]};
+/* Boden p und Decke q mit gleich vielen Ecken */
+function loft(ax,p,q,a,b){ const n=p.length,H=(h,u,v)=>typeof h==='function'?h(u,v):h;
+  const V=[...p.map(c=>put[ax](c[0],c[1],a)),...q.map(c=>put[ax](c[0],c[1],H(b,...c)))];
+  return {V,F:[[...p.keys()],[...p.keys()].map(i=>i+n),...p.map((_,i)=>[i,(i+1)%n,(i+1)%n+n,i+n])]}; }
+const prism=(ax,p,a=0,b=6)=>loft(ax,p,p,a,b);
+const shift=(ax,p,du,dv,a=0,b=6)=>loft(ax,p,p.map(c=>[c[0]+du,c[1]+dv]),a,b);
+const scale=(ax,p,k,a=0,b=6,m=[3,3])=>loft(ax,p,p.map(c=>[m[0]+(c[0]-m[0])*k,m[1]+(c[1]-m[1])*k]),a,b);
+const cut=(ax,p,f,a=0)=>loft(ax,p,p,a,f);
+const spitz=(ax,p,s,a=0)=>({V:[...p.map(c=>put[ax](c[0],c[1],a)),s],F:[[...p.keys()],...p.map((_,i)=>[i,(i+1)%p.length,p.length])]});
+const R=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
+const HEX=[[1.5,0.4],[4.5,0.4],[6,3],[4.5,5.6],[1.5,5.6],[0,3]], TRI=[[0,0],[6,0],[3,5]], HAUS=[[0,0],[6,0],[6,3],[3,6],[0,3]];
+const L=[[0,0],[6,0],[6,2],[2,2],[2,6],[0,6]], T=[[2,0],[4,0],[4,4],[6,4],[6,6],[0,6],[0,4],[2,4]], U=[[0,0],[6,0],[6,6],[4,6],[4,2],[2,2],[2,6],[0,6]];
+const W={spitz:'Der Körper läuft in eine <b>Spitze</b> zusammen. Es gibt keine Deckfläche.',
+ klein:'Die zwei parallelen Flächen sind <b>nicht gleich gross</b>.',
+ schief:'Die zwei Flächen sind gleich, aber sie sind <b>verschoben</b>. Nicht alle Seitenflächen sind Rechtecke: Es ist ein <b>schiefes</b> Prisma.',
+ schraeg:'Der Körper ist <b>schräg abgeschnitten</b>. Es gibt keine zwei gleichen, parallelen Flächen mit lauter Rechtecken dazwischen.',
+ first:'Der Dachfirst ist <b>kürzer</b> als das Haus. Vorne und hinten sind die Flächen schräg, nicht parallel.',
+ ecke:'Eine <b>Ecke fehlt</b>. Darum gibt es keine zwei gleichen, parallelen Flächen mehr.',
+ kante:'Die zwei parallelen Flächen haben <b>nicht die gleiche Form</b>: Die abgeschnittene Ecke ist unten grösser als oben.'};
+/* [Stufe, Körper, Grund falls kein gerades Prisma, Name der Grundfläche] */
+const K=[
+ // leicht
+ [0,prism('z',TRI,0,6),'','Dreieck'],[0,prism('y',HEX,0,5),'','Sechseck'],[0,prism('y',R(0,1,6,5),0,4),'','Rechteck'],[0,prism('y',R(.5,.5,5.5,5.5),.5,5.5),'','Quadrat'],
+ [0,prism('z',HAUS,0,6),'','Fünfeck'],[0,prism('x',[[0,0],[6,0],[4.5,4],[1.5,4]],0,6),'','Trapez'],[0,prism('y',[[0,6],[6,6],[0,0]],0,5),'','Dreieck'],
+ [0,spitz('y',R(0,0,6,6),[3,6,3]),'spitz'],[0,spitz('y',[[0,6],[6,6],[3,0]],[3,6,4]),'spitz'],[0,scale('y',R(0,0,6,6),.45,0,5),'klein'],[0,spitz('y',HEX,[3,6,3]),'spitz'],[0,shift('y',[[0,5],[3,5],[1.5,1]],3,0,0,6),'schief'],
+ // mittel
+ [1,prism('z',L,0,6),'','Sechseck'],[1,prism('z',T,1,6),'','Achteck'],[1,prism('y',U,0,5),'','Achteck'],[1,prism('x',[[0,0],[6,0],[6,2],[4,2],[4,4],[2,4],[2,6],[0,6]],0,6),'','Achteck'],
+ [1,prism('y',[[0,6],[4,6],[6,1],[2,1]],0,5),'','Parallelogramm'],[1,prism('z',[[2,0],[4,0],[4,3],[6,3],[3,6],[0,3],[2,3]],0,5),'','Siebeneck'],[1,prism('x',[[0,1],[3,0],[6,1],[5,5],[1,5]],0,6),'','Fünfeck'],
+ [1,shift('y',HEX.map(c=>[c[0]*.6,c[1]*.8+.5]),2.4,0,0,6),'schief'],[1,cut('y',[[0,6],[6,6],[3,0]],(u,v)=>2+u*.55),'schraeg'],[1,scale('z',HEX,.55,6,0),'klein'],
+ [1,{V:[[0,0,0],[6,0,0],[6,0,6],[0,0,6],[0,3,0],[6,3,0],[6,3,6],[0,3,6],[3,6,1.5],[3,6,4.5]],F:[[0,1,2,3],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,8],[6,7,9],[5,6,9,8],[7,4,8,9]]},'first'],
+ [1,shift('y',R(0,0,4,4),2,2,0,6),'schief'],
+ // sehr schwierig
+ [2,prism('x',[[0,0],[6,0],[6,2],[4,2],[4,4],[6,4],[6,6],[0,6],[0,4],[2,4],[2,2],[0,2]],0,6),'','Zwölfeck'],[2,shift('y',R(0,0,4,6),2,0,0,6),'','Parallelogramm'],
+ [2,prism('z',[[0,0],[2,0],[2,3],[1,3],[3,5],[5,3],[4,3],[4,0],[6,0],[6,6],[0,6]],0,6),'','Elfeck'],[2,prism('z',[[0,0],[6,0],[5.3,1.8],[6,3.6],[1,6],[.3,4.2]],0,6),'','Sechseck'],
+ [2,cut('y',R(0,0,6,6),(u,v)=>6-v*.5),'','Trapez'],[2,prism('y',[[0,6],[3,4.6],[6,6],[6,1],[4,1],[4,3],[3,0],[0,2]],0,6),'','Achteck'],
+ [2,loft('y',[[0,0],[6,0],[6,2],[2,6],[0,6]],[[0,0],[6,0],[6,4],[4,6],[0,6]],0,6),'kante'],
+ [2,cut('y',R(0,0,6,6),(u,v)=>6-u*.25-v*.4),'schraeg'],[2,scale('y',L,.8,0,6,[0,0]),'klein'],[2,shift('z',U,0,0,0,5),'','Achteck'],
+ [2,{V:[[0,0,0],[6,0,0],[6,0,6],[0,0,6],[0,6,0],[6,6,0],[0,6,6],[6,3,6],[3,6,6],[6,6,3]],F:[[0,1,2,3],[0,1,5,4],[0,3,6,4],[1,2,7,9,5],[3,2,7,8,6],[4,5,9,8,6],[7,9,8]]},'ecke'],
+ [2,cut('z',HAUS,(u,v)=>6-v*.4),'schraeg'],
+].map(([l,b,w,n],i)=>({i,l,w,n,...prep(b)}));
+/* Kanten, Ebenen und die Grundflächen berechnen (nicht von Hand eingetragen) */
+function prep({V,F}){
+  V=V.map(p=>p.map(v=>v-3)); const m={},near=(a,b)=>Math.hypot(...sub(a,b))<1e-6;
+  F.forEach((f,i)=>f.forEach((a,k)=>{const b=f[(k+1)%f.length],q=Math.min(a,b)+'-'+Math.max(a,b);(m[q]=m[q]||{a,b,f:[]}).f.push(i);}));
+  const N=F.map(f=>{let n=[0,0,0];f.forEach((a,k)=>{const c=cross(V[a],V[f[(k+1)%f.length]]);n=n.map((v,i)=>v+c[i]);});const l=Math.hypot(...n);return n.map(v=>v/l);});
+  const G=[]; F.forEach((f,i)=>{ if(V.length!==2*f.length) return; const d=V.map(p=>dot(sub(p,V[f[0]]),N[i])),h=d.find(x=>Math.abs(x)>1e-6);
+    if(h===undefined||!d.every(x=>Math.abs(x)<1e-6||Math.abs(x-h)<1e-6)) return;
+    if(f.every(a=>V.some(p=>near(p,V[a].map((v,k)=>v+h*N[i][k]))))) G.push(i); });
+  return {V,F,N,E:Object.values(m),G};
+}
+
+/* ---------- Zeichnen mit Tiefenpuffer (richtig auch bei einspringenden Körpern) ---------- */
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const START=mm(RX(24),RY(-32));
+function render(cv,k,M,o={}){ const MB=o.R?mm(M,o.R):M;
+  const S=o.size||560; if(cv.width!==S){cv.width=cv.height=S;} const c=cv.getContext('2d'),sc=S/10.6,X=p=>[S/2+p[0]*sc,S/2-p[1]*sc,p[2]];
+  c.clearRect(0,0,S,S);
+  // Gitter auf den hinteren drei Wänden
+  c.strokeStyle=css('--line'); c.lineWidth=S/560;
+  [0,1,2].forEach(a=>{ const z=M[2][a]; if(Math.abs(z)<1e-6) return; const w=z>0?-3:3,u=(a+1)%3,v=(a+2)%3,P=(s,t)=>{const p=[0,0,0];p[a]=w;p[u]=s;p[v]=t;return X(app(M,p));};
+    c.beginPath(); for(let i=-3;i<=3;i++) [[P(i,-3),P(i,3)],[P(-3,i),P(3,i)]].forEach(([p,q])=>{c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);}); c.stroke(); });
+  if(o.lab){ const p=X(app(M,[0,-3,3.9])); c.fillStyle=css('--soft'); c.font=`700 ${S/19}px system-ui,sans-serif`; c.textAlign='center'; c.fillText('vorne',p[0]-S/60,p[1]+S/60); }
+  const Q=k.V.map(v=>X(app(MB,v))), zb=new Float32Array(S*S).fill(-1e9), id=new Int8Array(S*S).fill(-1), n=k.N.map(v=>app(MB,v));
+  const im=c.getImageData(0,0,S,S),D=im.data;
+  k.F.forEach((f,i)=>{ let N=n[i]; if(Math.abs(N[2])<1e-4) return; const P=f.map(j=>Q[j]),p0=P[0], g=[-N[0]/N[2]/sc,N[1]/N[2]/sc];
+    if(N[2]<0) N=N.map(v=>-v); const l=Math.max(0,Math.min(1,.5+.42*N[1]-.3*N[0])), gelb=o.gr&&k.G.includes(i)&&(o.gr===true||o.gr.includes(i));
+    const A=gelb?[214,160,20]:[92,140,205],B=gelb?[255,225,95]:[205,224,248],col=A.map((v,j)=>v+(B[j]-v)*l);
+    for(let y=Math.max(0,Math.ceil(Math.min(...P.map(p=>p[1]))-.5));y<S&&y+.5<Math.max(...P.map(p=>p[1]));y++){ const xs=[]; P.forEach((a,j)=>{const b=P[(j+1)%P.length];if(a[1]<=y+.5!==b[1]<=y+.5)xs.push(a[0]+(y+.5-a[1])/(b[1]-a[1])*(b[0]-a[0]));}); xs.sort((a,b)=>a-b);
+      for(let j=0;j+1<xs.length;j+=2) for(let x=Math.max(0,Math.ceil(xs[j]-.5));x+.5<xs[j+1]&&x<S;x++){ const z=p0[2]+(x+.5-p0[0])*g[0]+(y+.5-p0[1])*g[1],q=y*S+x; if(z>zb[q]){zb[q]=z;id[q]=i;D[4*q]=col[0];D[4*q+1]=col[1];D[4*q+2]=col[2];D[4*q+3]=255;} } } });
+  c.putImageData(im,0,0);
+  const see=p=>{ const x=Math.floor(p[0]),y=Math.floor(p[1]); for(let a=-1;a<2;a++) for(let b=-1;b<2;b++){ const X=x+a,Y=y+b; if(X<0||Y<0||X>=S||Y>=S||zb[Y*S+X]<=p[2]+.03) return true; } return false; };
+  c.lineCap='round'; const seg=(a,b,v)=>{ c.beginPath(); c.setLineDash(v?[]:[S/280,S/90]); c.lineWidth=S/(v?190:300); c.strokeStyle=v?'#14305F':'#3A5A92'; c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke(); };
+  k.E.forEach(e=>{ const a=Q[e.a],b=Q[e.b],m=80,at=t=>a.map((v,i)=>v+(b[i]-v)*t),r=[]; for(let i=0;i<m;i++) r.push(see(at((i+.5)/m)));
+    for(let i=1;i<m-1;i++) if(r[i]!==r[i-1]&&r[i]!==r[i+1]) r[i]=r[i-1]; e.r=r; });
+  [false,true].forEach(v=>k.E.forEach(e=>{ const a=Q[e.a],b=Q[e.b],m=80,at=t=>a.map((q,i)=>q+(b[i]-q)*t); let s=-1; for(let i=0;i<=m;i++){ if(i<m&&e.r[i]===v){ if(s<0) s=i; } else if(s>=0){ seg(at(s/m),at(i/m),v); s=-1; } } }));
+  c.setLineDash([]); return {id,S};
+}
+
+/* ---------- Spiel ---------- */
+const LV=[['Leicht','Einfache Körper, stehend oder liegend.'],['Mittel','Mehr Ecken, schiefe und abgeschnittene Körper.'],['Sehr schwierig','Schaue genau hin und drehe den Körper!']];
+const KEY='gerade-prismen-v1'; let stars={},G=null; try{stars=JSON.parse(localStorage.getItem(KEY))||{};}catch(_){}
+const starHtml=n=>[1,2,3].map(i=>i<=n?'<span class="s">★</span>':'★').join('');
+const show=id=>{['setup','game','result','mlist','mgame'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0);};
+function home(){ show('setup'); $('mods').innerHTML=LV.map((l,i)=>`<button class="mod" data-l="${i}"><span class="num">${i+1}</span><b>${l[0]}</b><span class="stars" aria-label="${stars[i]||0} von 3 Sternen">${starHtml(stars[i]||0)}</span><small>${l[1]}</small></button>`).join(''); }
+function start(l){ const q=mix(K.filter(k=>k.l===l)).map(k=>({k})); G={l,q,i:0,n:q.length,right:0}; show('game'); ask(); }
+function ask(){ const a=G.q[G.i]; Object.assign(G,{M:START,st:'frage',gr:null});
+  $('status').textContent=a.again?'Nochmals':`Körper ${G.i+1} von ${G.n}`; $('prog').style.width=100*G.i/G.q.length+'%';
+  $('q').innerHTML='Ist das ein <em>gerades Prisma</em>?'; $('jn').hidden=false; $('jn').querySelectorAll('button').forEach(b=>{b.className='';b.disabled=false;});
+  $('fb').textContent=''; $('fb').className='fb'; $('ex').innerHTML=''; $('next').hidden=true; scrollTo(0,0); paint(); }
+function paint(){ G.hit=render($('cv'),G.q[G.i].k,G.M,{gr:G.gr}); }
+function fb(c,t){ $('fb').className='fb '+c; $('fb').textContent=t; }
+function answer(ja){ if(G.st!=='frage') return; const a=G.q[G.i],k=a.k,is=!k.w,ok=ja===is;
+  if(ok&&!a.again) G.right++; if(!ok&&!a.again) G.q.push({k,again:true});
+  $('jn').querySelectorAll('button').forEach(b=>{b.disabled=true; const j=b.dataset.a==='1'; b.className=j===is?'ok':j===ja?'bad':'';});
+  if(ok&&is){ G.st='flaeche'; $('q').innerHTML='Tippe auf eine <em>Grundfläche</em>.'; $('jn').hidden=true; fb('ok','Richtig, es ist ein gerades Prisma!'); $('cv').scrollIntoView({block:'nearest',behavior:'smooth'}); return; }
+  if(is) G.gr=pair(k,k.G[0]);
+  fb(ok?'ok':'bad',ok?'Richtig, es ist kein gerades Prisma!':is?'Doch, das ist ein gerades Prisma.':'Nein, das ist kein gerades Prisma.'); done(is?yes(k):k.w&&W[k.w]); }
+/* gewählte Grundfläche und die parallele Fläche dazu */
+const pair=(k,i)=>[i,k.G.find(j=>j!==i&&Math.abs(Math.abs(dot(k.N[i],k.N[j]))-1)<1e-6)];
+function yes(k){ const q=k.G.length>2; return `Grundfläche und Deckfläche sind gelb: zwei gleiche, parallele Flächen (<b>${k.n}</b>). Alle anderen Flächen sind Rechtecke.`+(q?'<br>Bei diesem Körper kann jede Fläche die Grundfläche sein.':''); }
+function done(t){ G.st='fertig'; $('ex').innerHTML=t; paint(); $('next').hidden=false; $('next').textContent=G.i+1<G.q.length?'Weiter':'Fertig'; $('next').scrollIntoView({block:'nearest',behavior:'smooth'}); }
+function tap(i){ const k=G.q[G.i].k; if(G.st!=='flaeche'||i<0) return;
+  if(k.G.includes(i)){ G.gr=pair(k,i); fb('ok','Genau, das ist eine Grundfläche!'); done(yes(k)); } else fb('tip','Das ist eine Seitenfläche. Suche die zwei gleichen, parallelen Flächen.'); }
+function next(){ if(++G.i<G.q.length) return ask(); const p=G.right/G.n,s=p>=.9?3:p>=.7?2:p>=.5?1:0; result(G.l,s,'Lies nochmals, wie du einen Körper prüfst. Probiere es dann erneut.'); }
+function result(key,s,low){ stars[key]=Math.max(stars[key]||0,s); try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(_){}
+  show('result'); $('rScore').textContent=`${G.right} von ${G.n}`; $('rStars').innerHTML=starHtml(s); $('rMsg').textContent=[low,'Ein guter Anfang. Übe noch etwas weiter.','Gut gemacht!','Hervorragend!'][s]+(s===3&&G.l<2?' Probiere jetzt die nächste Stufe.':''); }
+{ const cv=$('cv'); let p=null,raf=0;
+  cv.addEventListener('pointerdown',e=>{p={x:e.clientX,y:e.clientY,l:[e.clientX,e.clientY],m:false};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+  cv.addEventListener('pointermove',e=>{ if(!p) return; if(!p.m&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<8) return; p.m=true; G.M=mm(mm(RX((e.clientY-p.l[1])*.6),RY((e.clientX-p.l[0])*.6)),G.M); p.l=[e.clientX,e.clientY]; if(!raf) raf=requestAnimationFrame(()=>{raf=0;paint();}); });
+  cv.addEventListener('pointerup',e=>{ const q=p; p=null; if(!q||q.m) return; const b=cv.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*G.hit.S),y=Math.floor((e.clientY-b.top)/b.height*G.hit.S); if(x>=0&&y>=0&&x<G.hit.S&&y<G.hit.S) tap(G.hit.id[y*G.hit.S+x]); });
+  cv.addEventListener('pointercancel',()=>p=null); }
+document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.l) start(+b.dataset.l); else if(b.dataset.a) answer(b.dataset.a==='1'); else if(b.id==='next') next(); else if(b.id==='quit') home(); else if(b.id==='rHome') G.mv?mhome():home(); else if(b.id==='rAgain') G.mv?mstart(G.l):start(G.l);
+  else if(b.id==='toM'||b.id==='mQuit') mhome(); else if(b.id==='mBack') home(); else if(b.dataset.ml) mstart(+b.dataset.ml); else if(b.dataset.mv) choose(b.dataset.mv); else if(b.id==='mNext') mnext(); else if(b.dataset.lg) legend(b.dataset.lg); });
+function examples(){ $('ex3').innerHTML=''; [[prep(prism('z',HAUS,0,6)),'<b class="gut">Gerades Prisma</b><small>gelb: Grundfläche und Deckfläche</small>'],[prep(shift('y',HEX.map(c=>[c[0]*.6,c[1]*.8+.5]),2.4,0,0,6)),'<b class="sch">Kein gerades Prisma</b><small>Es steht schief.</small>']].forEach(([k,t])=>{ const d=document.createElement('div'); d.className='box'; d.innerHTML='<canvas></canvas>'+t; $('ex3').append(d); render(d.firstChild,k,START,{gr:true,size:420}); }); }
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{examples();if(!$('game').hidden)paint();if(!$('mlist').hidden)mhome();if(!$('mgame').hidden)mpaint();});
+
+/* ========== Wie dreht sich das Prisma? ========== */
+const RZ=d=>{const c=Math.cos(rad(d)),s=Math.sin(rad(d));return[[c,-s,0],[s,c,0],[0,0,1]];};
+/* Bewegungen: Drehachse und Winkel (vorne = z, rechts = x, oben = y) */
+const MV={H:['nach hinten kippen',a=>RX(-a)],V:['nach vorne kippen',a=>RX(a)],L:['nach links kippen',a=>RZ(a)],R:['nach rechts kippen',a=>RZ(-a)],U:['im Uhrzeigersinn drehen',a=>RY(-a)],G:['im Gegen&shy;uhrzeigersinn drehen',a=>RY(a)]};
+const ALL='HVLRUG', q90=M=>M.map(r=>r.map(Math.round)), turn=(l,R)=>q90(mm(MV[l][1](90),R)), E3=[[1,0,0],[0,1,0],[0,0,1]];
+const where=(k,R)=>k.V.map(v=>app(R,v).map(x=>x.toFixed(3)).join()).sort().join('|').replace(/-0\.000/g,'0.000');
+const FORM=[
+ [[[0,0],[6,0],[0,4]],[[0,0],[6,0],[6,2],[2,5],[0,5]],[[0,1],[6,1],[3,5],[0,5]],[[0,0],[6,0],[6,2],[2,2],[2,5],[0,5]],[[0,0],[5,0],[6,3],[1,6]],[[1,0],[6,0],[6,6],[4,6]],
+  [[0,0],[6,0],[1,5]],[[0,0],[6,0],[6,3],[0,6]],[[0,0],[4,0],[6,3],[0,5]],[[0,0],[6,0],[6,6],[4,6],[4,2],[0,2]],[[0,2],[3,0],[6,1],[4,6]],[[0,0],[5,0],[6,2],[6,6],[0,6]]],
+ [[[0,0],[6,0],[6,3],[4,6],[0,4]],[[0,0],[6,0],[6,2],[3,2],[3,4],[1.5,4],[1.5,6],[0,6]],[[0,2],[2,0],[6,0],[6,4],[3,6]],[[0,0],[4,0],[6,2],[6,5],[2,5],[2,3],[0,3]],[[0,0],[6,1],[6,5],[4,5],[3,3],[1,6]],[[1,0],[5,0],[6,4],[4,4],[4,6],[0,3]],
+  [[0,0],[6,0],[6,2],[4,2],[4,4],[2,4],[2,5],[0,5]],[[0,0],[6,0],[6,5],[4,5],[4,2],[2,2],[2,6],[0,6]],[[2,0],[4,0],[4,3],[6,3],[6,5],[0,5],[0,4],[2,4]],[[0,1],[3,0],[6,0],[6,5],[2,6],[1,4]],[[0,0],[6,0],[4,3],[6,6],[2,6],[0,4]],[[0,0],[3,0],[3,2],[6,2],[5,6],[0,5]]],
+ [[[0,1],[3,0],[6,2],[6,6],[4,4],[2,6],[0,4]],[[0,0],[5,0],[6,2],[4,3],[6,5],[4,6],[0,4]],[[0,2],[1,0],[4,0],[6,3],[5,6],[4,6],[4,4],[2,4],[1,6]],[[0,1],[4,0],[6,4],[4,6],[3.5,3.5],[2,3.5],[1,5]],[[0,0],[2,1],[5,0],[6,3],[4,6],[3,4],[0,5]],[[1,0],[6,1],[5,3],[6,6],[3,5],[2,6],[0,3],[2,2]],
+  [[0,0],[6,0],[6,2],[3,2],[3,3],[5,3],[5,5],[0,5]],[[0,0],[2,0],[2,2],[4,2],[4,0],[6,1],[6,6],[1,5]],[[0,0],[6,0],[6,4],[4,2],[4,5],[2,3],[1,6]],[[0,3],[2,0],[6,1],[4,3],[6,5],[3,6],[3,4]],[[0,0],[5,0],[5,2],[6,2],[6,6],[3,6],[3,4],[1,4],[1,2],[0,2]],[[0,1],[2,2],[3,0],[6,0],[5,4],[6,6],[1,6],[2,4]]]
+].map(l=>l.map(p=>prep(prism('y',p,0,6))));
+const MLV=[['Leicht','1 Bewegung. Grund- und Deckfläche sind gelb.',1,12],['Mittel','2 Bewegungen nacheinander.',2,12],['Schwierig','3 Bewegungen nacheinander, schwierige Prismen.',3,12]];
+let anim=0; const still=()=>{ cancelAnimationFrame(anim); };
+/* k aus der Lage R mit Bewegung l bewegen, dann fertig() */
+function play(cv,k,R,l,o,fertig){ still(); if(matchMedia('(prefers-reduced-motion:reduce)').matches){ render(cv,k,START,{...o,R:turn(l,R)}); return fertig&&fertig(); }
+  let t0=null; const step=ts=>{ t0=t0??ts; const x=Math.min(1,(ts-t0)/1100),t=x*x*(3-2*x); render(cv,k,START,{...o,R:x===1?turn(l,R):mm(MV[l][1](90*t),R)}); if(x<1) anim=requestAnimationFrame(step); else if(fertig) fertig(); }; anim=requestAnimationFrame(step); }
+const LK=prep(prism('z',[[0,0],[6,0],[6,2],[2,5],[0,5]],0,6));
+function mhome(){ still(); show('mlist'); G=null;
+  $('leg').innerHTML=[...ALL].map(l=>`<button data-lg="${l}"><canvas></canvas><b>${l}</b>${MV[l][0]}</button>`).join('');
+  $('leg').querySelectorAll('canvas').forEach(c=>render(c,LK,START,{size:280,gr:true,lab:true}));
+  $('mmods').innerHTML=MLV.map((l,i)=>{const s=stars['m'+i]||0;return `<button class="mod" data-ml="${i}"><span class="num">${i+1}</span><b>${l[0]}</b><span class="stars" aria-label="${s} von 3 Sternen">${starHtml(s)}</span><small>${l[1]}</small></button>`;}).join(''); }
+function legend(l){ $('leg').querySelectorAll('canvas').forEach(c=>render(c,LK,START,{size:280,gr:true,lab:true})); play($('leg').querySelector(`[data-lg=${l}] canvas`),LK,E3,l,{size:280,gr:true,lab:true}); }
+/* Zufällige Aufgabe: jede der 6 Bewegungen muss ein anderes Bild geben */
+function mtask(l,k,first){ const any=s=>s[Math.floor(Math.random()*s.length)], back={H:'V',V:'H',L:'R',R:'L',U:'G',G:'U'};
+  for(;;){ let R=E3; for(let i=0;i<6;i++) R=turn(any(ALL),R); const Rs=[R],m=[]; let ok=true;
+    for(let i=0;i<MLV[l][2]&&ok;i++){ const out=[...ALL].map(x=>where(k,turn(x,R))); if(new Set([...out,where(k,R)]).size!==7) ok=false; let x; do x=i===0&&first?first:any(ALL); while(i&&(x===back[m[i-1]]||x===m[i-1])); m.push(x); R=turn(x,R); Rs.push(R); }
+    if(ok) return {k,Rs,m}; } }
+function mstart(l){ const F=FORM[l],n=MLV[l][3],ks=mix(F).slice(0,n),fs=[...mix([...ALL]),...mix([...ALL])];
+  G={mv:true,l,i:0,n,right:0,q:ks.map((k,i)=>mtask(l,k,fs[i]))}; show('mgame'); mask(); }
+function mask(){ const a=G.q[G.i]; Object.assign(G,{s:0,err:0,serr:0,ans:[],busy:false}); $('mStat').textContent=`Aufgabe ${G.i+1} von ${G.n}`; $('mProg').style.width=100*G.i/G.n+'%'; scrollTo(0,0);
+  $('chain').innerHTML=a.m.length<2?'':a.Rs.map((R,i)=>(i?`<span data-c="${i-1}">?</span>`:'')+'<div><canvas></canvas></div>').join(''); $('chain').querySelectorAll('canvas').forEach((c,i)=>render(c,a.k,START,{size:240,R:a.Rs[i]})); mstep(); }
+const mopt=()=>({size:460,gr:G.l===0,lab:true});
+function mpaint(){ const a=G.q[G.i]; render($('mA'),a.k,START,{...mopt(),R:a.Rs[G.s]}); render($('mB'),a.k,START,{...mopt(),R:a.Rs[G.s+1]}); }
+function mstep(){ G.serr=0; G.busy=false; $('mFb').textContent=''; $('mFb').className='fb'; $('mNext').hidden=true; $('mv').hidden=false; $('circ').textContent='?'; $('circ').className='circ';
+  $('mv').innerHTML=[...ALL].map(l=>`<button data-mv="${l}"><b>${l}</b>${MV[l][0]}</button>`).join('');
+  $('chain').querySelectorAll('span').forEach((c,i)=>{ c.className=i<G.s?G.ans[i]:i===G.s?'on':''; }); $('chain').querySelectorAll('div').forEach((c,i)=>c.className=i===G.s||i===G.s+1?'on':''); mpaint(); }
+function choose(l){ if(G.busy) return; const a=G.q[G.i],R=a.Rs[G.s],ok=l===a.m[G.s],me=G; G.busy=true; $('circ').textContent=l; $('circ').className='circ'; $('mFb').textContent=''; $('mv').querySelectorAll('button').forEach(b=>b.disabled=true);
+  play($('mA'),a.k,R,l,mopt(),()=>{ if(G!==me||$('mgame').hidden) return; $('circ').className='circ '+(ok?'ok':'bad');
+    if(ok) return mdone(true); G.err++; G.serr++;
+    if(G.serr>=3) return mdone(false);
+    $('mFb').className='fb bad'; $('mFb').textContent=`So sieht es nach ${l} aus. Das passt nicht.`; $('mv').querySelectorAll('button').forEach(b=>{ if(b.dataset.mv===l) b.dataset.x=1; b.disabled=!!b.dataset.x; }); $('mNext').hidden=true; G.busy=false; }); }
+function mdone(ok){ const a=G.q[G.i],l=a.m[G.s],last=G.s+1===a.m.length; G.ans[G.s]=ok&&!G.serr?'ok':'bad'; const c=$('chain').querySelector(`[data-c="${G.s}"]`); if(c){c.textContent=l;c.className=G.ans[G.s];}
+  $('mFb').className='fb '+(ok?'ok':'bad'); $('mFb').innerHTML=ok?`Richtig: ${l} = ${MV[l][0]}.`:`Richtig ist ${l} = ${MV[l][0]}. Schaue zu!`;
+  const end=()=>{ $('mv').hidden=true; $('mNext').hidden=false; $('mNext').textContent=!last?'Nächste Bewegung':G.i+1<G.n?'Nächste Aufgabe':'Fertig'; $('mNext').scrollIntoView({block:'nearest',behavior:'smooth'}); };
+  if(ok) end(); else { const me=G; $('circ').textContent=l; $('circ').className='circ ok'; play($('mA'),a.k,a.Rs[G.s],l,mopt(),()=>{ if(G===me&&!$('mgame').hidden) end(); }); } }
+function mnext(){ const a=G.q[G.i]; still(); if(++G.s<a.m.length) return mstep(); if(!G.err) G.right++;
+  if(++G.i<G.n) return mask(); const p=G.right/G.n; result('m'+G.l,p>=.9?3:p>=.7?2:p>=.5?1:0,'Schaue dir die 6 Bewegungen nochmals an. Probiere es dann erneut.'); }
+examples(); home();
+</script>
+</body>
+</html>
