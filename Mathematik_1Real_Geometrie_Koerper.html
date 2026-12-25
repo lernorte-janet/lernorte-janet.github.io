@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Körper und Würfelkörper</title>
+<meta name="description" content="Geometrische Körper kennenlernen, Würfelkörper bauen, gleiche Körper finden und Ansichten zeichnen.">
+<style id="s0">
+:root{
+  --paper:#FAFBF7; --grid:#E3E9EF; --ink:#1D2B4A; --soft:#5B6782;
+  --marker:#FFD84D; --on-marker:#1D2B4A; --ok:#2F8F5B; --bad:#C93C3C;
+  --card:#FFFFFF; --line:#C9D3DE; --key-press:#EEF2F7;
+  --blue:#2E6BC6; --blue-bg:#E6EEFA; --orange:#C46A12;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#141A26; --grid:#1D2535; --ink:#E8EDF7; --soft:#9AA6BF;
+    --marker:#E8B923; --on-marker:#1D2B4A; --ok:#4CC38A; --bad:#F07878;
+    --card:#1B2333; --line:#34415B; --key-press:#2B374F;
+    --blue:#7FAEF0; --blue-bg:#1E2B44; --orange:#F0A65A;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;min-height:100%}
+body{
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;color:var(--ink);
+  font-family:"Avenir Next","Avenir","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:18px;line-height:1.45;-webkit-tap-highlight-color:transparent;
+}
+main{max-width:720px;margin:0 auto;padding:20px 18px 48px}
+a{color:var(--soft)}
+.home{display:inline-block;font-size:15px;margin-bottom:14px}
+h1{font-size:40px;line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:22px;margin:26px 0 8px}
+.intro{margin:0 0 18px;color:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.pr{color:var(--blue)} .py{color:var(--orange)}
+
+/* Start */
+.mods{display:grid;gap:12px}
+.mod{display:grid;grid-template-columns:44px 1fr auto;gap:2px 14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;width:100%}
+.mod:active{background:var(--key-press)}
+.num{grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--marker);color:var(--on-marker);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.num.learn{background:var(--blue);color:var(--paper)}
+.num.test{background:var(--ink);color:var(--paper)}
+.mod b{font-size:19px}
+.mod small{grid-column:2;color:var(--soft);font-size:15px;line-height:1.3}
+.stars{grid-row:span 2;font-size:20px;letter-spacing:1px;color:var(--line);white-space:nowrap}
+.stars .s,.bigstars .s{color:#E8B923}
+
+a.mod{text-decoration:none;color:var(--ink)}
+</style>
+</head>
+<body>
+<main id="wahl">
+  <a class="home" href="/">Zur Startseite</a>
+  <h1>Körper und Würfelkörper</h1>
+  <p class="intro">Was möchtest du üben?</p>
+  <div class="mods">
+    <a class="mod" href="#koerper"><span class="num">1</span><b>Geometrische Körper</b><span></span><small>Würfel, Quader, Prismen und Pyramiden kennenlernen.</small></a>
+    <a class="mod" href="#wuerfel"><span class="num">2</span><b>Würfelkörper</b><span></span><small>Körper aus Würfeln bauen, Paare finden und Ansichten zeichnen.</small></a>
+  </div>
+</main>
+<template id="t-koerper">
+<style>
+:root{
+  --paper:#FAFBF7; --grid:#E3E9EF; --ink:#1D2B4A; --soft:#5B6782;
+  --marker:#FFD84D; --on-marker:#1D2B4A; --ok:#2F8F5B; --bad:#C93C3C;
+  --card:#FFFFFF; --line:#C9D3DE; --key-press:#EEF2F7;
+  --blue:#2E6BC6; --blue-bg:#E6EEFA; --orange:#C46A12;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#141A26; --grid:#1D2535; --ink:#E8EDF7; --soft:#9AA6BF;
+    --marker:#E8B923; --on-marker:#1D2B4A; --ok:#4CC38A; --bad:#F07878;
+    --card:#1B2333; --line:#34415B; --key-press:#2B374F;
+    --blue:#7FAEF0; --blue-bg:#1E2B44; --orange:#F0A65A;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;min-height:100%}
+body{
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;color:var(--ink);
+  font-family:"Avenir Next","Avenir","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:18px;line-height:1.45;-webkit-tap-highlight-color:transparent;
+}
+main{max-width:720px;margin:0 auto;padding:20px 18px 48px}
+a{color:var(--soft)}
+.home{display:inline-block;font-size:15px;margin-bottom:14px}
+h1{font-size:40px;line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:22px;margin:26px 0 8px}
+.intro{margin:0 0 18px;color:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.pr{color:var(--blue)} .py{color:var(--orange)}
+
+/* Start */
+.mods{display:grid;gap:12px}
+.mod{display:grid;grid-template-columns:44px 1fr auto;gap:2px 14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;width:100%}
+.mod:active{background:var(--key-press)}
+.num{grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--marker);color:var(--on-marker);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.num.learn{background:var(--blue);color:var(--paper)}
+.num.test{background:var(--ink);color:var(--paper)}
+.mod b{font-size:19px}
+.mod small{grid-column:2;color:var(--soft);font-size:15px;line-height:1.3}
+.stars{grid-row:span 2;font-size:20px;letter-spacing:1px;color:var(--line);white-space:nowrap}
+.stars .s,.bigstars .s{color:#E8B923}
+
+/* Übersicht */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .card{margin:0}
+.two svg{max-width:150px;margin:0 auto}
+.two h3{margin:0;font-size:21px;text-align:center}
+.two ul{margin:6px 0 0;padding-left:20px;font-size:16px}
+.steps{margin:0;padding-left:24px}
+.steps li{margin:5px 0}
+svg.k{display:block;width:100%;height:auto;overflow:visible}
+.k .f{stroke:none}
+.k .e{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.k .h{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:1.5 4.5;stroke-linecap:round}
+.k .n circle{fill:var(--bad)}
+.k .n text{fill:#fff;font-size:9.5px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+@media (prefers-color-scheme:dark){.k .n text{fill:#141A26}}
+.k .kan{stroke:var(--bad);stroke-width:3.4}
+.k .kanh{stroke:var(--bad);stroke-width:2.4}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gal button{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 6px 10px;font-size:16px;font-weight:600;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gal svg{max-width:130px}
+.drag{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.drag:active{cursor:grabbing}
+.view{max-width:330px;margin:0 auto}
+.hint{text-align:center;color:var(--soft);font-size:15px;margin:2px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:7px 13px;font-size:17px;font-weight:600}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.say{text-align:center;font-weight:600;min-height:2.9em;margin:8px 0}
+.fold{display:flex;gap:12px;align-items:center;justify-content:center;font-size:15px;color:var(--soft)}
+.fold input{width:200px;height:34px;accent-color:var(--blue)}
+.facts{margin:0;padding-left:22px}
+.facts li{margin:4px 0}
+.count{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}
+.count div{background:var(--blue-bg);border-radius:12px;padding:8px 4px;font-size:15px}
+.count b{display:block;font-size:26px;line-height:1.1}
+.nav{display:flex;justify-content:space-between;gap:10px}
+
+/* Übung */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ghost{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-size:16px;color:var(--soft)}
+.status{font-weight:600;font-size:16px;text-align:right}
+.progress{height:8px;border-radius:4px;background:var(--line);margin:12px 0 0;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
+.lt{font-size:16px;font-weight:700;color:var(--soft);margin:12px 0 0;text-align:center}
+.question{font-size:23px;font-weight:600;line-height:1.25;margin:4px 0 8px;text-align:center}
+.question em{font-style:normal;background:linear-gradient(transparent 55%,var(--marker) 55%);padding:0 3px}
+@media (prefers-color-scheme:dark){.question em{background:linear-gradient(transparent 70%,rgba(232,185,35,.45) 70%)}}
+.qv{max-width:250px;margin:0 auto}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:12px auto 0}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 6px;font-size:19px;font-weight:600;line-height:1.2}
+.opt svg{max-width:150px;margin:0 auto}
+.opt.pic small{display:block;min-height:1.3em;font-size:15px;margin-top:4px}
+.opt.pic{padding:8px 6px}
+.opt.ok{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok);color:var(--ok)}
+.opt.bad{border-color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default;opacity:1}
+.answer{display:block;width:3em;margin:4px auto;text-align:center;border-bottom:4px solid var(--ink);font-size:38px;font-weight:700;line-height:1.25;height:1.3em}
+.answer.ok{color:var(--ok);border-color:var(--ok)} .answer.bad{color:var(--bad);border-color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:10px auto 0}
+.key{background:var(--card);border:2px solid var(--line);border-radius:14px;font-size:25px;font-weight:600;padding:8px 0}
+.key:active{background:var(--key-press)}
+.write{display:flex;gap:8px;max-width:480px;margin:10px auto 0}
+.write input{flex:1;min-width:0;font:inherit;font-size:22px;font-weight:600;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.write button,.go{border:0;border-radius:14px;background:var(--ink);color:var(--paper);font-weight:700;padding:0 18px}
+.fb{text-align:center;font-size:21px;font-weight:600;margin:12px 0 4px}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)} .fb.tip{color:var(--orange);font-size:18px}
+.explain{max-width:520px;margin:6px auto 0;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:17px;text-align:center}
+.explain:empty{display:none}
+.next{display:block;width:100%;max-width:420px;margin:14px auto 0;padding:15px;border:0;border-radius:16px;background:var(--ink);color:var(--paper);font-size:21px;font-weight:700}
+.next.second{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.score{font-size:clamp(48px,12vw,76px);font-weight:700;line-height:1;margin:24px 0 6px}
+.bigstars{font-size:44px;letter-spacing:4px;color:var(--line)}
+.msg{font-size:22px;margin:6px 0 16px}
+@media (max-width:430px){.gal{grid-template-columns:1fr 1fr}.two ul{padding-left:16px;font-size:15px}.opt{font-size:17px}}
+</style>
+<main>
+<section id="setup">
+  <a class="home" href="#">← Zurück zur Auswahl</a>
+  <h1>Geometrische Körper</h1>
+  <p class="intro">Würfel, Quader, Prisma, Pyramide: Schaue dir zuerst die Übersicht an. Löse dann die Übungen der Reihe nach.</p>
+  <div class="mods" id="mods"></div>
+</section>
+
+<section id="learn" hidden>
+  <button class="ghost" data-go="setup">← Zurück</button>
+  <h1 style="margin-top:14px">Übersicht</h1>
+  <h2>Prisma oder Pyramide?</h2>
+  <div class="two" id="two"></div>
+  <h2>So findest du den Namen</h2>
+  <div class="card"><ol class="steps">
+    <li>Hat der Körper eine <b>Spitze</b>? Ja: <b class="py">Pyramide</b>. Nein: <b class="pr">Prisma</b>.</li>
+    <li>Suche die <b>Grundfläche</b> und zähle ihre Ecken.<br>5 Ecken → <b>fünf</b>seitiges Prisma oder <b>fünf</b>seitige Pyramide.</li>
+    <li>Nur Rechtecke? Dann ist das Prisma ein <b class="pr">Quader</b>.<br>Nur gleiche Quadrate? Dann ist es ein <b class="pr">Würfel</b>.</li>
+  </ol></div>
+  <h2>Alle Körper</h2>
+  <p class="intro" style="margin-bottom:10px">Tippe auf einen Körper. Du kannst ihn drehen und auseinanderfalten.</p>
+  <div class="gal" id="gal"></div>
+</section>
+
+<section id="detail" hidden>
+  <button class="ghost" data-go="learn">← Übersicht</button>
+  <h1 id="dName" style="margin:14px 0 8px;font-size:34px;text-align:center"></h1>
+  <div class="card">
+    <div class="view" id="dView"></div>
+    <p class="hint" id="dHint"></p>
+    <div class="fold" id="dFold"><span>Netz</span><input type="range" id="foldR" min="0" max="100" value="0" aria-label="Netz falten"><span>Körper</span></div>
+    <div class="chips" id="dChips"></div>
+    <p class="say" id="dSay" aria-live="polite"></p>
+  </div>
+  <div class="card"><ul class="facts" id="dFacts"></ul><div class="count" id="dCount"></div></div>
+  <div class="nav"><button class="ghost" id="dPrev">← vorher</button><button class="ghost" id="dNext">nächster →</button></div>
+</section>
+
+<section id="game" hidden>
+  <div class="bar"><button class="ghost" data-go="setup">Beenden</button><div class="status" id="status"></div></div>
+  <div class="progress"><span id="prog"></span></div>
+  <p class="lt" id="gTitle"></p>
+  <p class="question" id="q"></p>
+  <div id="stage"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="explain" id="ex"></div>
+  <button class="next" id="next" hidden>Weiter</button>
+</section>
+
+<section id="result" hidden>
+  <div class="score" id="rScore"></div>
+  <div class="bigstars" id="rStars"></div>
+  <p class="msg" id="rMsg"></p>
+  <div class="card" id="rErr"></div>
+  <button class="next" id="rAgain">Nochmals üben</button>
+  <button class="next second" data-go="learn">Zur Übersicht der Körper</button>
+  <button class="next second" data-go="setup">Alle Übungen</button>
+</section>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const cap = s => s[0].toUpperCase()+s.slice(1);
+
+/* ---------- Körper ---------- */
+const reg = (n,r,o=0) => Array.from({length:n},(_,i)=>{const w=2*Math.PI*i/n+o;return [r*Math.cos(w), r*Math.sin(w)];});
+const rect = (a,b) => [[a/2,b/2],[-a/2,b/2],[-a/2,-b/2],[a/2,-b/2]];
+const Q = Math.PI/4;
+const K = [
+ {id:'wuerfel', name:'Würfel', akk:'den Würfel', art:'der', typ:'P', base:rect(1.5,1.5), h:1.5, top:0,
+  form:'Quadrate', facts:['6 gleiche Quadrate','Alle Kanten sind gleich lang.','Beispiel: Spielwürfel','Der Würfel ist ein besonderer Quader.']},
+ {id:'quader', name:'Quader', akk:'den Quader', art:'der', typ:'P', base:rect(2.1,0.95), h:1.25, top:0,
+  form:'Rechtecke', facts:['6 Rechtecke','Gegenüberliegende Flächen sind gleich gross.','Beispiele: Schuhschachtel, Milchpackung','Der Quader ist ein besonderes Prisma.']},
+ {id:'p3', name:'dreiseitiges Prisma', akk:'das dreiseitige Prisma', art:'das', typ:'P', base:reg(3,.95,Math.PI/2), h:1.7, top:0,
+  form:'ein Dreieck', facts:['2 Grundflächen: Dreiecke','3 Seitenflächen: Rechtecke','Beispiel: ein einfaches Zelt (es liegt auf der Seite)']},
+ {id:'p4', name:'vierseitiges Prisma', akk:'das vierseitige Prisma', art:'das', typ:'P', base:[[1,.55],[-1,.55],[-.45,-.55],[.45,-.55]], h:1.6, top:0,
+  form:'ein Viereck (hier ein Trapez)', facts:['2 Grundflächen: Vierecke (hier Trapeze)','4 Seitenflächen: Rechtecke','Beispiel: ein Futtertrog (er liegt auf der Seite)']},
+ {id:'p5', name:'fünfseitiges Prisma', akk:'das fünfseitige Prisma', art:'das', typ:'P', base:reg(5,.9,Math.PI/2), h:1.7, top:0,
+  form:'ein Fünfeck', facts:['2 Grundflächen: Fünfecke','5 Seitenflächen: Rechtecke','Beispiel: ein einfaches Haus mit Giebeldach (es liegt auf der Seite)']},
+ {id:'p6', name:'sechsseitiges Prisma', akk:'das sechsseitige Prisma', art:'das', typ:'P', base:reg(6,.9), h:1.6, top:1,
+  form:'ein Sechseck', facts:['2 Grundflächen: Sechsecke','6 Seitenflächen: Rechtecke','Beispiele: Bleistift ohne Spitze, Bienenwabe']},
+ {id:'y4', name:'vierseitige Pyramide', akk:'die vierseitige Pyramide', art:'die', typ:'Y', base:reg(4,1.05,Q), h:1.75, top:0,
+  form:'ein Viereck (hier ein Quadrat)', facts:['1 Grundfläche: Viereck (hier ein Quadrat)','4 Seitenflächen: Dreiecke','Ist die Grundfläche ein Quadrat, sagt man auch: quadratische Pyramide.','Beispiel: die Pyramiden in Ägypten']},
+ {id:'y5', name:'fünfseitige Pyramide', akk:'die fünfseitige Pyramide', art:'die', typ:'Y', base:reg(5,1,Math.PI/2), h:1.75, top:0,
+  form:'ein Fünfeck', facts:['1 Grundfläche: Fünfeck','5 Seitenflächen: Dreiecke','Beispiel: ein Turmdach mit 5 Seiten']},
+ {id:'y6', name:'sechsseitige Pyramide', akk:'die sechsseitige Pyramide', art:'die', typ:'Y', base:reg(6,1), h:1.75, top:1,
+  form:'ein Sechseck', facts:['1 Grundfläche: Sechseck','6 Seitenflächen: Dreiecke','Beispiel: das Dach eines Pavillons mit 6 Seiten']},
+];
+const byId = {};
+const sub=(a,b)=>a.map((x,i)=>x-b[i]), dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const mean=a=>a[0].map((_,i)=>a.reduce((s,p)=>s+p[i],0)/a.length);
+K.forEach(k=>{
+  byId[k.id]=k; const n=k.n=k.base.length, y0=-k.h/2;
+  k.V=k.base.map(p=>[p[0],y0,p[1]]);
+  const idx=[...Array(n).keys()];
+  if(k.typ==='P'){
+    k.V.push(...k.base.map(p=>[p[0],-y0,p[1]]));
+    k.F=[idx, idx.map(i=>i+n), ...idx.map(i=>[i,(i+1)%n,(i+1)%n+n,i+n])]; k.G=[0,1];
+    k.E=n*3; k.C=2*n; k.A=n+2;
+  } else {
+    k.V.push([0,-y0,0]);
+    k.F=[idx, ...idx.map(i=>[i,(i+1)%n,n])]; k.G=[0];
+    k.E=n*2; k.C=n+1; k.A=n+1;
+  }
+  k.N=k.F.map(f=>{ const P=f.map(i=>k.V[i]); let v=cross(sub(P[1],P[0]),sub(P[2],P[0])); if(dot(v,mean(P))<0) v=v.map(x=>-x); const l=Math.hypot(...v); return v.map(x=>x/l); });
+  const m={}; k.F.forEach((f,fi)=>f.forEach((a,i)=>{const b=f[(i+1)%f.length],key=Math.min(a,b)+'-'+Math.max(a,b);(m[key]=m[key]||{a,b,f:[]}).f.push(fi);}));
+  k.edges=Object.values(m);
+  k.R=Math.max(...k.V.map(v=>Math.hypot(...v)));
+});
+
+/* ---------- 3D ---------- */
+const mul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const app=(M,v)=>M.map(r=>dot(r,v));
+const rad=d=>d*Math.PI/180;
+const RX=d=>{const c=Math.cos(rad(d)),s=Math.sin(rad(d));return[[1,0,0],[0,c,-s],[0,s,c]];};
+const RY=d=>{const c=Math.cos(rad(d)),s=Math.sin(rad(d));return[[c,0,s],[0,1,0],[-s,0,c]];};
+const RZ=d=>{const c=Math.cos(rad(d)),s=Math.sin(rad(d));return[[c,-s,0],[s,c,0],[0,0,1]];};
+/* Wie gut ist die Ansicht? Kleinster Abstand Ecke–Ecke und Ecke–fremde Kante */
+function quality(k,M){
+  const P=k.V.map(v=>app(M,v)); let q=9;
+  for(let i=0;i<P.length;i++) for(let j=0;j<i;j++) q=Math.min(q,Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])/1.7);
+  k.edges.forEach(e=>{ const a=P[e.a],b=P[e.b],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1e-9;
+    P.forEach((p,i)=>{ if(i===e.a||i===e.b) return; const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L)); q=Math.min(q,Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)); }); });
+  return q;
+}
+function best(k,gen,n=50){ let b=null,bq=-1; for(let i=0;i<n;i++){ const M=gen(),q=quality(k,M); if(q>bq){bq=q;b=M;} if(q>.17) break; } return b; }
+const yaw = k => k.id==='wuerfel'||k.id==='quader' ? pick([-1,1])*rnd(20,36) : rnd(0,360);
+const upright = k => best(k,()=>mul(RX(rnd(20,27)),RY(yaw(k))));
+const fixed = k => k.fix || (k.fix=({wuerfel:mul(RX(22),RY(-28)),quader:mul(RX(22),RY(-28))})[k.id]||best(k,()=>mul(RX(rnd(20,25)),RY(rnd(0,360))),250));
+const f1=x=>x.toFixed(1);
+function fillFor(n,gr){ // Schattierung
+  const l=.5+.5*dot(n,[-.35,.75,.56]);
+  return gr ? `rgba(255,205,40,${(.62+.2*l).toFixed(2)})` : `rgba(${Math.round(60+95*l)},${Math.round(115+85*l)},${Math.round(200+45*l)},.5)`;
+}
+/* o: gr = Grundfläche gelb, mark = ecken|kanten|flaechen, fit = Bild ausfüllen */
+function solid(k,M,o={}){
+  const P=k.V.map(v=>app(M,v)); let s,cx=0,cy=0;
+  if(o.fit!==false){ const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    s=Math.min(172/Math.max(x1-x0,y1-y0),84); cx=(x0+x1)/2; cy=(y0+y1)/2; } else s=92/k.R;
+  const X=P.map(p=>[100+(p[0]-cx)*s,100-(p[1]-cy)*s]);
+  const vis=k.N.map(n=>app(M,n)[2]>1e-6); let h='';
+  k.F.forEach((f,i)=>{ const gr=o.gr&&k.G.includes(i); if(vis[i]||gr) { const d=f.map(j=>X[j].map(f1).join()).join(' ');
+    h+=`<polygon class="f" points="${d}" fill="${fillFor(app(M,k.N[i]),gr)}"${vis[i]?'':' opacity=".45"'}/>`; } });
+  const ln=(e,c)=>`<line class="${c}" x1="${f1(X[e.a][0])}" y1="${f1(X[e.a][1])}" x2="${f1(X[e.b][0])}" y2="${f1(X[e.b][1])}"/>`;
+  const ev=e=>e.f.some(i=>vis[i]), km=o.mark==='kanten';
+  k.edges.filter(e=>!ev(e)).forEach(e=>h+=ln(e,km?'h kanh':'h'));
+  k.edges.filter(ev).forEach(e=>h+=ln(e,km?'e kan':'e'));
+  const lab=pts=>pts.forEach((p,i)=>h+=`<g class="n"><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="8"/><text x="${f1(p[0])}" y="${f1(p[1])}">${i+1}</text></g>`);
+  if(o.mark==='ecken') lab(X);
+  if(km) lab(k.edges.map(e=>[X[e.a][0]*.58+X[e.b][0]*.42,X[e.a][1]*.58+X[e.b][1]*.42]));
+  if(o.mark==='flaechen') lab(k.F.map(f=>mean(f.map(j=>X[j]))));
+  return `<svg class="k${o.drag?' drag':''}" viewBox="0 0 200 200" role="img" aria-label="${o.label||'Geometrischer Körper'}">${h}</svg>`;
+}
+/* Netz: Grundfläche in der Mitte, Seitenflächen klappen hoch. t=0 flach, t=1 Körper */
+function netFaces(k,t){
+  const n=k.n,c=mean(k.base),B=k.base,out=[{g:1,p:B.map(p=>[p[0],0,p[1]])}];
+  for(let i=0;i<n;i++){
+    const a=B[i],b=B[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L];
+    let m=[u[1],-u[0]]; if((a[0]-c[0])*m[0]+(a[1]-c[1])*m[1]<0) m=[-m[0],-m[1]];
+    const r=(a[0]-c[0])*m[0]+(a[1]-c[1])*m[1];
+    const at=(s,d,w)=>[a[0]+u[0]*s+m[0]*d*Math.cos(w), d*Math.sin(w), a[1]+u[1]*s+m[1]*d*Math.cos(w)];
+    if(k.typ==='Y'){ const w=t*(Math.PI-Math.atan2(k.h,r)), s=(c[0]-a[0])*u[0]+(c[1]-a[1])*u[1];
+      out.push({p:[at(0,0,0),at(L,0,0),at(s,Math.hypot(k.h,r),w)]}); }
+    else { const w=t*Math.PI/2; out.push({p:[at(0,0,0),at(L,0,0),at(L,k.h,w),at(0,k.h,w)]});
+      if(i===k.top) out.push({g:1,p:B.map(q=>{ const s=(q[0]-a[0])*u[0]+(q[1]-a[1])*u[1], d=-((q[0]-a[0])*m[0]+(q[1]-a[1])*m[1]);
+        const e=at(s,k.h,w), z=2*w; return [e[0]+m[0]*d*Math.cos(z), e[1]+d*Math.sin(z), e[2]+m[1]*d*Math.cos(z)]; })}); }
+  }
+  return out;
+}
+function net(k,t,o={}){
+  const M=mul(RX(90-66*Math.min(1,t*1.4)),RY((o.yaw||0)+(t?-28*t:0)));
+  const F=netFaces(k,t).map(f=>({g:f.g,p:f.p.map(v=>app(M,v))})), all=F.flatMap(f=>f.p);
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const s=Math.min(184/Math.max(x1-x0,y1-y0),75);
+  F.sort((a,b)=>mean(a.p)[2]-mean(b.p)[2]); let h='';
+  F.forEach(f=>{ let nn=cross(sub(f.p[1],f.p[0]),sub(f.p[2],f.p[0])); const l=Math.hypot(...nn)||1; nn=nn.map(x=>x/l*(nn[2]<0?-1:1));
+    h+=`<polygon class="e" style="fill:${fillFor(nn,o.gr&&f.g).replace(/,[\d.]+\)$/,',.72)')}" points="${f.p.map(p=>f1(100+(p[0]-(x0+x1)/2)*s)+','+f1(100-(p[1]-(y0+y1)/2)*s)).join(' ')}"/>`; });
+  return `<svg class="k" viewBox="0 0 200 200" role="img" aria-label="${t<.02?'Netz eines Körpers':'Netz, zum Teil gefaltet'}">${h}</svg>`;
+}
+/* Körper mit dem Finger drehen */
+function draggable(box,k,M,o={}){
+  const st={M,o:{...o,fit:false,drag:true}};
+  const draw=()=>{ const tmp=document.createElement('div'); tmp.innerHTML=solid(k,st.M,st.o); const n=tmp.firstChild, old=box.querySelector('svg.drag');
+    if(old) old.innerHTML=n.innerHTML; else { box.innerHTML=''; box.append(n);
+      let p=null; n.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY]; try{n.setPointerCapture(e.pointerId);}catch(_){}});
+      n.addEventListener('pointermove',e=>{ if(!p) return; const dx=e.clientX-p[0],dy=e.clientY-p[1]; p=[e.clientX,e.clientY]; st.M=mul(mul(RX(dy*.6),RY(dx*.6)),st.M); draw(); });
+      ['pointerup','pointercancel'].forEach(t=>n.addEventListener(t,()=>p=null)); } };
+  draw(); return {set(x){Object.assign(st.o,x);draw();}};
+}
+
+/* ---------- Speicher ---------- */
+const KEY='koerper-sterne-v1'; let stars={};
+try{ stars=JSON.parse(localStorage.getItem(KEY))||{}; }catch(_){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(stars)); }catch(_){} };
+const starHtml=n=>[1,2,3].map(i=>i<=n?'<span class="s">★</span>':'★').join('');
+
+/* ---------- Aufgaben ---------- */
+const MODS=[
+ {id:'name', t:'Körper erkennen', d:'Du siehst einen Körper. Wähle den Namen.'},
+ {id:'find', t:'Körper finden', d:'Du liest einen Namen. Wähle das richtige Bild.'},
+ {id:'count',t:'Ecken, Kanten, Flächen', d:'Wie viele sind es? Zähle auch die versteckten.'},
+ {id:'net',  t:'Netze', d:'Welcher Körper entsteht, wenn du das Netz faltest?'},
+ {id:'write',t:'Namen schreiben', d:'Profi: Schreibe den Namen selber und richtig.'},
+ {id:'test', t:'Schlusstest', d:'12 Aufgaben, alles gemischt.', test:1},
+];
+/* Ein Würfel ist auch ein Quader, beide sind auch vierseitige Prismen: solche Paare nie als „falsch“ anbieten */
+const special=k=>k.id==='wuerfel'||k.id==='quader';
+function namesFor(k){
+  let c=K.filter(x=>x!==k && !(special(k)&&x.id==='p4') && !(k.id==='wuerfel'&&x.id==='quader'));
+  const same=shuffle(c.filter(x=>x.typ===k.typ)), twin=c.filter(x=>x.typ!==k.typ&&x.n===k.n&&!special(x));
+  const l=[...twin,...same]; return shuffle([k,...[...new Set(l)].slice(0,3)]);
+}
+function picsFor(k){
+  let c=K.filter(x=>x!==k && !(k.id==='quader'&&x.id==='wuerfel') && !(k.id==='p4'&&special(x)));
+  const same=shuffle(c.filter(x=>x.typ===k.typ)), other=c.filter(x=>x.typ!==k.typ).sort((a,b)=>Math.abs(a.n-k.n)-Math.abs(b.n-k.n));
+  return shuffle([k,other[0],...same.slice(0,2)]);
+}
+function buildRound(m){
+  const ks=shuffle(K);
+  if(m==='test') return ['name','name','name','find','find','find','count','count','net','net','write','write'].map((t,i)=>mk(t,i<9?ks[i]:shuffle(K)[i-9]));
+  if(m==='count'){ const w=shuffle(['C','E','A','C','E','A','C','E','A','C']); return [...ks,pick(ks.slice(0,7))].map((k,i)=>mk(m,k,w[i])); }
+  return [...ks,pick(ks.slice(0,7))].map(k=>mk(m,k));
+}
+const mk=(m,k,w)=>({m,k,w:w||pick(['C','E','A'])});
+const WAS={C:['Ecken','ecken'],E:['Kanten','kanten'],A:['Flächen','flaechen']};
+
+let G=null, dragV=null, raf=0;
+function show(id){ cancelAnimationFrame(raf); ['setup','learn','detail','game','result'].forEach(s=>$(s).hidden=s!==id); window.scrollTo(0,0); if(id==='setup') drawMods(); }
+function drawMods(){
+  $('mods').innerHTML=`<button class="mod" data-go="learn"><span class="num learn">i</span><b>Übersicht</b><small>Alle Körper anschauen, drehen und falten.</small></button>`+
+   MODS.map((m,i)=>`<button class="mod" data-mod="${m.id}"><span class="num${m.test?' test':''}">${m.test?'✓':i+1}</span><b>${m.t}</b><span class="stars" aria-label="${stars[m.id]||0} von 3 Sternen">${starHtml(stars[m.id]||0)}</span><small>${m.d}</small></button>`).join('');
+}
+function start(id){ const q=buildRound(id); G={id,q,i:0,total:q.length,right:0,err:[]}; show('game'); ask(); }
+function ask(){
+  cancelAnimationFrame(raf);
+  const a=G.q[G.i], k=a.k; G.done=false; G.val='';
+  $('status').textContent=a.again?'Nochmals':`Aufgabe ${G.i+1} von ${G.total}`;
+  $('prog').style.width=100*G.i/G.q.length+'%';
+  $('gTitle').textContent=MODS.find(m=>m.id===a.m).t;
+  $('fb').textContent=''; $('fb').className='fb'; $('ex').innerHTML=''; $('next').hidden=true;
+  const S=$('stage');
+  if(a.m==='find'){
+    $('q').innerHTML=`Finde <em>${k.akk}</em>.`; a.opts=picsFor(k);
+    S.innerHTML='<div class="opts">'+a.opts.map((x,i)=>`<button class="opt pic" data-o="${x.id}">${solid(x,upright(x),{label:'Bild '+(i+1)})}<small></small></button>`).join('')+'</div>';
+  } else {
+    S.innerHTML='<div class="qv" id="qv"></div><p class="hint" id="qh">Ziehe am Körper, um ihn zu drehen.</p><div id="ans"></div>';
+    if(a.m==='net'){ a.yaw=pick([0,20,45,90,160]); $('qv').innerHTML=net(k,0,{yaw:a.yaw}); $('qh').textContent='Falte das Netz im Kopf.'; }
+    else dragV=draggable($('qv'),k,upright(k));
+    if(a.m==='count'){
+      $('q').innerHTML=`Wie viele <em>${WAS[a.w][0]}</em> hat der Körper?`;
+      $('ans').innerHTML='<span class="answer" id="val"></span><div class="pad">'+[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(x=>`<button class="key${x==='OK'?' go':''}" data-key="${x}"${x==='⌫'?' aria-label="Löschen"':''}>${x}</button>`).join('')+'</div>';
+    } else if(a.m==='write'){
+      $('q').innerHTML='Schreibe den <em>genauen Namen</em>.';
+      $('ans').innerHTML='<form class="write" id="wf"><input id="wi" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" aria-label="Name des Körpers"><button>Prüfen</button></form>';
+      $('wf').onsubmit=e=>{e.preventDefault(); checkWrite();};
+    } else {
+      $('q').innerHTML=a.m==='net'?'Welcher Körper entsteht?':'Wie heisst dieser Körper genau?';
+      a.opts=namesFor(k);
+      $('ans').innerHTML='<div class="opts">'+a.opts.map(x=>`<button class="opt" data-o="${x.id}">${x.name}</button>`).join('')+'</div>';
+    }
+  }
+}
+const Z=['','','','drei','vier','fünf','sechs'];
+function why(k){
+  if(k.id==='wuerfel') return 'Alle 6 Flächen sind gleiche Quadrate. Darum ist es ein Würfel.';
+  if(k.id==='quader') return 'Alle 6 Flächen sind Rechtecke. Darum ist es ein Quader.';
+  const e=`Die Grundfläche hat ${k.n} Ecken: <b>${Z[k.n]}</b>seitig.`;
+  return k.typ==='P' ? `Es gibt keine Spitze, aber 2 gleiche Grundflächen: <b>Prisma</b>.<br>${e}` : `Es gibt eine Spitze: <b>Pyramide</b>.<br>${e}`;
+}
+function whyCount(k,w){
+  const n=k.n,P=k.typ==='P';
+  if(w==='C') return P?`${n} Ecken auf der einen Grundfläche + ${n} auf der anderen = <b>${k.C} Ecken</b>`:`${n} Ecken auf der Grundfläche + 1 Spitze = <b>${k.C} Ecken</b>`;
+  if(w==='E') return P?`${n} Kanten + ${n} Kanten an den Grundflächen + ${n} dazwischen = <b>${k.E} Kanten</b>`:`${n} Kanten an der Grundfläche + ${n} Kanten zur Spitze = <b>${k.E} Kanten</b>`;
+  return P?`2 Grundflächen + ${n} Seitenflächen = <b>${k.A} Flächen</b>`:`1 Grundfläche + ${n} Seitenflächen = <b>${k.A} Flächen</b>`;
+}
+function finish(ok,txt){
+  const a=G.q[G.i],k=a.k; G.done=true;
+  if(ok&&!a.again) G.right++;
+  if(!ok&&!a.again){ G.err.push(a); G.q.push({...a,again:true}); }
+  $('fb').className='fb '+(ok?'ok':'bad'); $('fb').textContent=ok?pick(['Richtig!','Genau!','Super!','Stimmt!']):txt;
+  $('ex').innerHTML=a.m==='count'?whyCount(k,a.w):why(k);
+  if(a.m==='count') dragV.set({mark:WAS[a.w][1]});
+  else if(a.m==='net') animateFold($('qv'),k,a.yaw);
+  else if(a.m!=='find') dragV.set({gr:true});
+  $('next').hidden=false; $('next').textContent=G.i+1<G.q.length?'Weiter':'Fertig';
+  $('next').scrollIntoView({block:'nearest',behavior:'smooth'}); $('next').focus({preventScroll:true});
+}
+function animateFold(box,k,yw){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){ box.innerHTML=solid(k,fixed(k),{gr:true}); return; }
+  let t0=null; const step=ts=>{ t0=t0??ts; const x=Math.min(1,(ts-t0)/1800),t=x*x*(3-2*x);
+    box.innerHTML=net(k,t,{yaw:yw,gr:true}); if(x<1) raf=requestAnimationFrame(step); };
+  raf=requestAnimationFrame(step);
+}
+function choose(id){
+  const a=G.q[G.i],k=a.k,ok=id===k.id;
+  document.querySelectorAll('.opt').forEach(b=>{ b.disabled=true; if(b.dataset.o===k.id) b.classList.add('ok'); else if(b.dataset.o===id) b.classList.add('bad');
+    const s=b.querySelector('small'); if(s) s.textContent=byId[b.dataset.o].name; });
+  finish(ok, a.m==='find'?`Nein, das ist: ${byId[id].name}.`:`Richtig ist: ${k.name}.`);
+}
+function key(x){
+  if(G.done) return; const a=G.q[G.i];
+  if(x==='⌫') G.val=G.val.slice(0,-1);
+  else if(x==='OK'){ if(!G.val) return; const r=a.k[a.w],ok=+G.val===r; $('val').className='answer '+(ok?'ok':'bad'); document.querySelector('.pad').hidden=true; finish(ok,`Es sind ${r} ${WAS[a.w][0]}.`); return; }
+  else if(G.val.length<2) G.val+=x;
+  $('val').textContent=G.val;
+}
+const plain=s=>s.toLowerCase().replace(/ü/g,'u').replace(/ue/g,'u').replace(/[^a-z]/g,'');
+function lev(a,b){ let p=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){ const c=[i]; for(let j=1;j<=b.length;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[b.length]; }
+/* Antwort prüfen: 'ok', 'falsch' oder ein Tipp (zählt nicht als Fehler) */
+function judge(k,raw){
+  const s=raw.normalize('NFC').trim().replace(/\s+/g,' ').replace(/^(der|die|das|ein|eine) /i,'');
+  const good=[k.name]; if(k.id==='y4') good.push('quadratische Pyramide');
+  const last=x=>x.split(' ').pop();
+  if(good.some(g=>g.toLowerCase()===s.toLowerCase())){
+    if(!good.some(g=>last(g)===last(s))) return 'Fast! Achte auf Gross- und Kleinschreibung: Nomen schreibt man gross.';
+    return 'ok'; }
+  const p=plain(s);
+  if(p==='prisma'&&k.typ==='P') return special(k)?'Es ist ein besonderes Prisma. Wie heisst es genau?':'Prisma stimmt. Aber welches? Zähle die Ecken der Grundfläche.';
+  if(p==='pyramide'&&k.typ==='Y') return 'Pyramide stimmt. Aber welche? Zähle die Ecken der Grundfläche.';
+  if(p==='quader'&&k.id==='wuerfel') return 'Alle Flächen sind Quadrate. Es gibt einen genaueren Namen.';
+  if(p.startsWith('vierseitig')&&p.endsWith('prisma')&&special(k)) return 'Stimmt, aber es gibt einen genaueren Namen.';
+  if(/eckig/.test(p)&&plain(k.name)===p.replace('eckig','seitig')) return 'Fast! Man sagt «-seitig», nicht «-eckig».';
+  const near=K.map(x=>[lev(p,plain(x.name)),x]).sort((a,b)=>a[0]-b[0]);
+  if(p && lev(p,plain(k.name))<=2 && near[0][1]===k) return 'Fast! Schaue die Schreibweise nochmals genau an.';
+  return 'falsch';
+}
+function checkWrite(){
+  if(G.done) return; const k=G.q[G.i].k,i=$('wi'); if(!i.value.trim()) return;
+  const r=judge(k,i.value);
+  if(r==='ok'||r==='falsch'){ i.disabled=true; i.blur(); document.querySelector('.write button').hidden=true; finish(r==='ok',`Richtig ist: ${k.name}.`); return; }
+  $('fb').className='fb tip'; $('fb').textContent=r; i.focus();
+}
+function next(){
+  if(++G.i<G.q.length){ ask(); window.scrollTo(0,0); return; }
+  const p=G.right/G.total,s=p>=.9?3:p>=.7?2:p>=.5?1:0;
+  stars[G.id]=Math.max(stars[G.id]||0,s); save(); show('result');
+  $('rScore').textContent=`${G.right} von ${G.total}`; $('rStars').innerHTML=starHtml(s);
+  $('rMsg').textContent=['Schaue dir die Übersicht nochmals an und probiere es dann erneut.','Ein guter Anfang. Übe noch etwas weiter.','Gut gemacht! Schaffst du auch 3 Sterne?','Hervorragend! Du kennst die Körper.'][s];
+  $('rErr').hidden=!G.err.length;
+  $('rErr').innerHTML='<b>Das übst du am besten nochmals:</b><div class="gal" style="margin-top:10px">'+[...new Set(G.err.map(e=>e.k))].map(k=>`<button data-k="${k.id}">${solid(k,fixed(k))}${cap(k.name)}</button>`).join('')+'</div>';
+}
+
+/* ---------- Übersicht ---------- */
+function drawLearn(){
+  $('two').innerHTML=
+   `<div class="card"><h3 class="pr">Prisma</h3>${solid(byId.p5,fixed(byId.p5),{gr:1})}<ul><li><b>2 gleiche</b> Grundflächen</li><li>Seitenflächen: <b>Rechtecke</b></li><li><b>keine</b> Spitze</li></ul></div>`+
+   `<div class="card"><h3 class="py">Pyramide</h3>${solid(byId.y5,fixed(byId.y5),{gr:1})}<ul><li><b>1</b> Grundfläche</li><li>Seitenflächen: <b>Dreiecke</b></li><li><b>eine</b> Spitze</li></ul></div>`;
+  $('gal').innerHTML=K.map(k=>`<button data-k="${k.id}">${solid(k,fixed(k))}${cap(k.name)}</button>`).join('');
+}
+let D=null;
+const TABS=[['grund','Grundfläche'],['ecken','Ecken'],['kanten','Kanten'],['flaechen','Flächen'],['netz','Netz']];
+function detail(id){
+  const k=byId[id]; D={k,v:null}; show('detail');
+  $('dName').textContent=k.art+' '+k.name.replace(/iges /,'ige ');
+  $('dFacts').innerHTML=k.facts.map(f=>`<li>${f}</li>`).join('');
+  $('dCount').innerHTML=`<div><b>${k.C}</b>Ecken</div><div><b>${k.E}</b>Kanten</div><div><b>${k.A}</b>Flächen</div>`;
+  tab('grund');
+}
+function tab(t){
+  const k=D.k; $('dChips').innerHTML=TABS.map(x=>`<button class="chip${x[0]===t?' on':''}" data-tab="${x[0]}" aria-pressed="${x[0]===t}">${x[1]}</button>`).join('');
+  $('dFold').hidden=t!=='netz';
+  if(t==='netz'){ D.v=null; $('foldR').value=0; $('dView').innerHTML=net(k,0,{gr:1}); $('dHint').textContent='Schiebe den Regler: So wird aus dem Netz der Körper.'; $('dSay').textContent='Das Netz zeigt alle Flächen flach ausgebreitet.'; return; }
+  const o={gr:t==='grund',mark:t==='grund'?'':t};
+  if(D.v) D.v.set(o); else D.v=draggable($('dView'),k,fixed(k),o);
+  $('dHint').textContent='Ziehe am Körper, um ihn zu drehen.';
+  $('dSay').innerHTML=t==='grund'?(special(k)?`Alle Flächen sind ${k.form}. Zwei gegenüberliegende sind gelb.`:`${k.typ==='P'?'Die Grundflächen sind gelb. Ihre Form':'Die Grundfläche ist gelb. Ihre Form'}: ${k.form}.`):whyCount(k,{ecken:'C',kanten:'E',flaechen:'A'}[t]);
+}
+$('foldR').oninput=e=>$('dView').innerHTML=net(D.k,e.target.value/100,{gr:1});
+const go=d=>detail(K[(K.indexOf(D.k)+d+K.length)%K.length].id);
+$('dPrev').onclick=()=>go(-1); $('dNext').onclick=()=>go(1);
+$('next').onclick=next; $('rAgain').onclick=()=>start(G.id);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(d.go) show(d.go); else if(d.mod) start(d.mod); else if(d.k) detail(d.k); else if(d.tab) tab(d.tab);
+  else if(d.o&&!G.done) choose(d.o); else if(d.key) key(d.key);
+});
+document.addEventListener('keydown',e=>{ if($('game').hidden||!G||G.done||G.q[G.i].m!=='count') return;
+  if(/^\d$/.test(e.key)) key(e.key); else if(e.key==='Backspace') key('⌫'); else if(e.key==='Enter'){ e.preventDefault(); key('OK'); } });
+drawMods(); drawLearn();
+</script>
+</template>
+<template id="t-wuerfel">
+<style>
+:root{
+  --paper:#FAFBF7; --grid:#E3E9EF; --ink:#1D2B4A; --soft:#5B6782;
+  --marker:#FFD84D; --on-marker:#1D2B4A; --ok:#2F8F5B; --bad:#C93C3C;
+  --card:#FFFFFF; --line:#C9D3DE; --key-press:#EEF2F7;
+  --blue:#2E6BC6; --blue-bg:#E6EEFA; --orange:#C46A12;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#141A26; --grid:#1D2535; --ink:#E8EDF7; --soft:#9AA6BF;
+    --marker:#E8B923; --on-marker:#1D2B4A; --ok:#4CC38A; --bad:#F07878;
+    --card:#1B2333; --line:#34415B; --key-press:#2B374F;
+    --blue:#7FAEF0; --blue-bg:#1E2B44; --orange:#F0A65A;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;min-height:100%}
+body{
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;color:var(--ink);
+  font-family:"Avenir Next","Avenir","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:18px;line-height:1.45;-webkit-tap-highlight-color:transparent;
+}
+main{max-width:720px;margin:0 auto;padding:20px 18px 48px}
+a{color:var(--soft)}
+.home{display:inline-block;font-size:15px;margin-bottom:14px}
+h1{font-size:40px;line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:22px;margin:26px 0 8px}
+.intro{margin:0 0 18px;color:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.pr{color:var(--blue)} .py{color:var(--orange)}
+
+/* Start */
+.mods{display:grid;gap:12px}
+.mod{display:grid;grid-template-columns:44px 1fr auto;gap:2px 14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;width:100%}
+.mod:active{background:var(--key-press)}
+.num{grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--marker);color:var(--on-marker);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.num.learn{background:var(--blue);color:var(--paper)}
+.num.test{background:var(--ink);color:var(--paper)}
+.mod b{font-size:19px}
+.mod small{grid-column:2;color:var(--soft);font-size:15px;line-height:1.3}
+.stars{grid-row:span 2;font-size:20px;letter-spacing:1px;color:var(--line);white-space:nowrap}
+.stars .s,.bigstars .s{color:#E8B923}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ghost{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-size:16px;color:var(--soft)}
+.status{font-weight:600;font-size:16px;text-align:right}
+.progress{height:8px;border-radius:4px;background:var(--line);margin:12px 0 0;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
+.question{font-size:23px;font-weight:600;line-height:1.25;margin:4px 0 8px;text-align:center}
+.question em{font-style:normal;background:linear-gradient(transparent 55%,var(--marker) 55%);padding:0 3px}
+@media (prefers-color-scheme:dark){.question em{background:linear-gradient(transparent 70%,rgba(232,185,35,.45) 70%)}}
+.answer{display:block;width:3em;margin:4px auto;text-align:center;border-bottom:4px solid var(--ink);font-size:38px;font-weight:700;line-height:1.25;height:1.3em}
+.answer.ok{color:var(--ok);border-color:var(--ok)} .answer.bad{color:var(--bad);border-color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:10px auto 0}
+.key{background:var(--card);border:2px solid var(--line);border-radius:14px;font-size:25px;font-weight:600;padding:8px 0}
+.key:active{background:var(--key-press)}
+.fb{text-align:center;font-size:21px;font-weight:600;margin:12px 0 4px}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)} .fb.tip{color:var(--orange);font-size:18px}
+.explain{max-width:520px;margin:6px auto 0;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:17px;text-align:center}
+.explain:empty{display:none}
+.next{display:block;width:100%;max-width:420px;margin:14px auto 0;padding:15px;border:0;border-radius:16px;background:var(--ink);color:var(--paper);font-size:21px;font-weight:700}
+.next.second{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.score{font-size:clamp(48px,12vw,76px);font-weight:700;line-height:1;margin:24px 0 6px}
+.bigstars{font-size:44px;letter-spacing:4px;color:var(--line)}
+.msg{font-size:22px;margin:6px 0 16px}
+
+.go{border:0;background:var(--ink);color:var(--paper)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.seg button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:9px 4px;font-weight:700;font-size:18px;line-height:1.2}
+.seg small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+.seg .on{background:var(--ink);border-color:var(--ink);color:var(--paper)} .seg .on small{color:var(--paper)}
+.duo{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:640px){.duo.zwei{grid-template-columns:1fr 1fr}}
+.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 10px;text-align:center}
+.box h3{margin:0;font-size:17px;color:var(--soft)}
+.box svg{display:block;width:100%;max-width:330px;height:auto;margin:0 auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.zwei .box svg{max-width:290px}
+svg .c{stroke:#5B3F1F;stroke-width:1.1;stroke-linejoin:round}
+svg .p{fill:var(--blue-bg);stroke:var(--line);stroke-width:1}
+svg .v{fill:var(--soft);font-size:11px;font-weight:700;text-anchor:middle}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 13px;font-size:17px;font-weight:600}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.hint{text-align:center;color:var(--soft);font-size:15px;margin:6px 0}
+.plan{border-collapse:collapse;margin:8px auto 2px}
+.plan td{width:44px;height:44px;border:2px solid var(--line);text-align:center;font-size:22px;font-weight:700}
+.plan td.x{background:#E9CFA0;color:#1D2B4A;border-color:#8A6536}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:640px){.pgrid.n6{grid-template-columns:repeat(3,1fr)}.pgrid.n8{grid-template-columns:repeat(4,1fr)}}
+.pgrid button{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:4px 6px 8px;font-size:20px}
+.pgrid svg{display:block;width:100%;max-width:210px;margin:0 auto}
+.pgrid .sel{border-color:var(--blue);background:var(--blue-bg)} .pgrid .ok{border-color:var(--ok);color:var(--ok);opacity:.6}
+#p3d svg{max-width:280px} #pEx svg{width:100%}
+.ln{stroke:#2B2118;stroke-width:1.3;stroke-linecap:round;fill:none}
+.tipbtn{display:block;margin:10px auto;background:var(--card);border:2px dashed var(--soft);border-radius:12px;padding:9px 16px;font-size:17px;font-weight:600}
+.vgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.vgrid:empty{display:none}
+.vgrid.klein,.vgrid.drei{grid-template-columns:repeat(3,1fr)}
+@media(min-width:640px){.vgrid{grid-template-columns:repeat(3,1fr)}}
+.vw{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:6px;text-align:center}
+.vw b{font-size:17px;display:block}
+.klein .vw b,.drei .vw b{font-size:15px}
+.vw svg{display:block;width:100%;max-width:250px;margin:4px auto 0;background:#fff;border-radius:6px;touch-action:manipulation}
+.vw.ok{border-color:var(--ok)} .vw.ok b{color:var(--ok)} .vw.bad{border-color:var(--bad)} .vw.bad b{color:var(--bad)}
+.vw p{margin:4px 0 0;font-size:15px;line-height:1.3}
+.gl{stroke:#C9D3DE;stroke-width:1} .gt{stroke:#7a5a35;stroke-width:1.2} .gf{stroke:#141A26;stroke-width:5;stroke-linecap:round}
+.vorne{font-size:14px;font-weight:700;color:var(--soft);text-align:center;margin:0}
+</style>
+<main>
+<section id="setup">
+  <a class="home" href="#">← Zurück zur Auswahl</a>
+  <h1>Würfelkörper</h1>
+  <p class="intro">Baue Körper aus Würfeln, finde gleiche Körper und zeichne Ansichten.</p>
+  <h2>Körper nachbauen</h2>
+  <p style="margin:0 0 8px">Wähle zuerst die Stufe.</p>
+  <div class="seg" id="seg"></div>
+  <div class="mods" id="mods"></div>
+  <h2>Andere Sicht</h2>
+  <button class="mod" data-pl="1"><span class="num learn">C</span><b>Finde die Paare</b><span class="stars" id="pSum" style="font-size:16px;color:var(--soft)"></span><small>Je zwei Bilder zeigen den gleichen Körper von einer anderen Seite.</small></button>
+  <h2>Von vorne, von rechts, von oben</h2>
+  <button class="mod" data-vh="1"><span class="num learn">D</span><b>Drei Ansichten</b><span></span><small>Zeichne die Ansichten. Oder baue den Körper nach den Ansichten.</small></button>
+  <h2>Was ist ein Bauplan?</h2>
+  <div class="card"><div class="duo zwei"><div id="exA" class="box"></div><div id="exB" class="box"></div></div>
+  <p style="margin:10px 0 0">Der Bauplan zeigt den Körper <b>von oben</b>. Die Zahl sagt, wie viele Würfel dort <b>aufeinander</b> stehen.</p></div>
+</section>
+
+<section id="game" hidden>
+  <div class="bar"><button class="ghost" id="quit">Beenden</button><div class="status" id="status"></div></div>
+  <div class="progress"><span id="prog"></span></div>
+  <p class="question" id="q" style="margin-top:14px"></p>
+  <div class="duo" id="duo">
+    <div class="box"><h3 id="tT"></h3><div id="target"></div></div>
+    <div class="box" id="ownBox"><h3>Dein Bau: <span id="cnt"></span></h3><div id="own"></div></div>
+  </div>
+  <div id="vtool"></div>
+  <div class="vgrid" id="vgr"></div>
+  <p class="hint" id="hint"></p>
+  <div id="stage"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="explain" id="ex"></div>
+  <button class="next" id="next" hidden>Weiter</button>
+</section>
+
+<section id="plist" hidden>
+  <button class="ghost" data-ph="1">← Zurück</button>
+  <h1 style="margin-top:14px">Finde die Paare</h1>
+  <div class="card"><p style="margin:0">Je zwei Bilder zeigen den <b>gleichen Körper</b>, aber aus einer <b>anderen Sicht</b>. Tippe die zwei Bilder an.</p>
+  <div id="pEx" style="display:grid;grid-template-columns:1fr 1fr;max-width:380px;margin:0 auto"></div>
+  <p style="margin:0;text-align:center"><b>Gleicher Körper</b>, einmal gedreht.</p></div>
+  <div id="pGroups"></div>
+</section>
+
+<section id="pgame" hidden>
+  <div class="bar"><button class="ghost" data-pl="1">Beenden</button><div class="status" id="pStat"></div></div>
+  <p class="question" style="margin-top:14px">Welche zwei Bilder zeigen den <em>gleichen Körper</em>?</p>
+  <p class="hint" id="pHint"></p>
+  <div class="pgrid" id="pGrid"></div>
+  <div class="fb" id="pFb" aria-live="polite"></div>
+  <p class="hint" id="pPairs" style="font-weight:700;font-size:19px;color:var(--ink);white-space:pre-wrap"></p>
+  <button class="tipbtn" id="pTurn" hidden></button>
+  <div class="box" id="pBox" hidden><h3 id="pBoxT"></h3><div id="p3d"></div><p class="hint">Ziehe am Körper, um ihn zu drehen.</p></div>
+  <button class="next" id="pNext" hidden></button>
+</section>
+
+<section id="vlist" hidden>
+  <button class="ghost" data-ph="1">← Zurück</button>
+  <h1 style="margin-top:14px">Drei Ansichten</h1>
+  <div class="card"><p style="margin:0">Du schaust den Körper von drei Seiten an: <b>von vorne</b>, <b>von rechts</b> und <b>von oben</b>. Du siehst jedes Mal nur Quadrate.</p>
+    <div id="vEx" style="max-width:260px;margin:0 auto"></div>
+    <div class="vgrid klein" id="vEx3"></div>
+    <p style="margin:10px 0 0"><b>Fette Kante:</b> Hier ist es nicht flach. Ein Würfel ist näher bei dir als der andere.<br><b>Dünne Kante:</b> Hier ist es flach. Die zwei Würfel sind gleich nah bei dir.</p></div>
+  <h2>Wähle die Stufe</h2>
+  <div class="seg" id="vseg"></div>
+  <div class="mods" id="vmods"></div>
+</section>
+
+<section id="result" hidden>
+  <div class="score" id="rScore"></div>
+  <div class="bigstars" id="rStars"></div>
+  <p class="msg" id="rMsg"></p>
+  <button class="next" id="rAgain">Neue Körper bauen</button>
+  <button class="next second" id="rHome">Zurück zur Auswahl</button>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), N=4, YAW=-30, PITCH=30, rad=d=>d*Math.PI/180;
+let rand=Math.random; const ri=(a,b)=>a+Math.floor(rand()*(b-a+1)), pick=a=>a[ri(0,a.length-1)];
+/* Ein Körper = Höhen H[z][x]; z=0 hinten, z=3 vorne */
+const empty=()=>Array.from({length:N},()=>Array(N).fill(0));
+const sum=H=>H.flat().reduce((a,b)=>a+b,0);
+const wort=n=>n===1?'1 Würfel':n+' Würfel';
+
+/* ---------- Zeichnen ---------- */
+function proj(yaw){ const c=Math.cos(rad(yaw)),s=Math.sin(rad(yaw)),cp=Math.cos(rad(PITCH)),sp=Math.sin(rad(PITCH));
+  return (x,y,z)=>{ x-=N/2; z-=N/2; const X=x*c+z*s, Z=-x*s+z*c; return [120+38*X, 162-38*(y*cp-Z*sp), Z*cp+y*sp]; }; }
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const WOOD=l=>{ const a=[150,108,62],b=[238,212,166]; return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*l)).join()})`; };
+function draw(H,yaw,o={}){
+  const P=proj(yaw); let h='';
+  for(let z=0;z<N;z++) for(let x=0;x<N;x++) h+=`<polygon class="p" data-col="${x},${z}" points="${pts([P(x,0,z),P(x+1,0,z),P(x+1,0,z+1),P(x,0,z+1)])}"/>`;
+  const v=P(N/2,0,N+.42); h+=`<text class="v" x="${v[0].toFixed(1)}" y="${(v[1]+4).toFixed(1)}">vorne</text>`;
+  if(o.re){ const w=P(N+.6,0,N/2); h+=`<text class="v" x="${w[0].toFixed(1)}" y="${(w[1]+4).toFixed(1)}">rechts</text>`; }
+  const C=[]; for(let z=0;z<N;z++) for(let x=0;x<N;x++) for(let y=0;y<H[z][x];y++) C.push([x,y,z,P(x+.5,y+.5,z+.5)[2]]);
+  C.sort((a,b)=>a[3]-b[3]);
+  const cs=Math.cos(rad(yaw)),sn=Math.sin(rad(yaw)), at=(x,y,z)=>x>=0&&x<N&&z>=0&&z<N&&H[z][x]>y;
+  const S=[[1,0],[-1,0],[0,1],[0,-1]];
+  C.forEach(([x,y,z])=>{
+    const f=(p,l)=>h+=`<polygon class="c" data-col="${x},${z}" fill="${WOOD(l)}" points="${pts(p)}"/>`;
+    S.forEach(([dx,dz])=>{ const Z=-dx*sn+dz*cs, X=dx*cs+dz*sn; if(Z<=1e-6||at(x+dx,y,z+dz)) return;
+      const q=dx?[[x+(dx>0),z],[x+(dx>0),z+1]]:[[x,z+(dz>0)],[x+1,z+(dz>0)]];
+      f([P(q[0][0],y,q[0][1]),P(q[1][0],y,q[1][1]),P(q[1][0],y+1,q[1][1]),P(q[0][0],y+1,q[0][1])],.38-.34*X); });
+    if(H[z][x]===y+1) f([P(x,y+1,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x,y+1,z+1)],1);
+  });
+  return `<svg viewBox="${o.box||'0 0 240 236'}" role="img" aria-label="${o.label||'Würfelkörper'}">${h}</svg>`;
+}
+function trim(H){ const xs=[],zs=[]; H.forEach((r,z)=>r.forEach((v,x)=>{if(v){xs.push(x);zs.push(z);}})); if(!xs.length) return [];
+  return H.slice(Math.min(...zs),Math.max(...zs)+1).map(r=>r.slice(Math.min(...xs),Math.max(...xs)+1)); }
+const plan=H=>'<table class="plan">'+trim(H).map(r=>'<tr>'+r.map(v=>`<td${v?' class="x"':''}>${v||''}</td>`).join('')+'</tr>').join('')+'</table><p class="vorne">vorne</p>';
+
+/* ---------- Körper erzeugen ---------- */
+const LV=[{t:'Leicht',s:'4–5 Würfel',n:[4,5],w:3,d:2,h:2},{t:'Mittel',s:'6–8 Würfel',n:[6,8],w:3,d:3,h:3},{t:'Schwierig',s:'9–12 Würfel',n:[9,12],w:4,d:3,h:3}];
+/* Jeder Turm muss in der ersten Ansicht gut sichtbar sein: nichts Verstecktes */
+function visible(H){
+  const s=Math.sin(rad(YAW)),c=Math.cos(rad(YAW)),k=Math.tan(rad(PITCH)); // Blickrichtung zum Auge
+  for(let z=0;z<N;z++) for(let x=0;x<N;x++){ if(!H[z][x]) continue; let ok=0;
+    for(let i=0;i<5;i++) for(let j=0;j<5;j++){ let hit=false;
+      for(let t=.02;t<6&&!hit;t+=.04){ const X=Math.floor(x+.1+.2*i-s*t),Z=Math.floor(z+.1+.2*j+c*t); if(X<0||Z<0||X>=N||Z>=N) break; if(H[Z][X]>H[z][x]+k*t) hit=true; }
+      if(!hit) ok++; }
+    if(ok<10) return false; }
+  return true;
+}
+function make(l){
+  const L=LV[l];
+  for(;;){
+    const H=empty(),n=ri(...L.n),cells=[],x0=L.w===4?0:ri(0,1),z0=1, feet=Math.min(L.w*L.d-1,Math.max(3,n-ri(1,l+2)));
+    const inB=(x,z)=>x>=x0&&x<x0+L.w&&z>=z0&&z<z0+L.d;
+    let c=[ri(x0,x0+L.w-1),ri(z0,z0+L.d-1)]; H[c[1]][c[0]]=1; cells.push(c);
+    let g=0; while(cells.length<feet&&g++<200){ const b=pick(cells),d=pick([[1,0],[-1,0],[0,1],[0,-1]]),x=b[0]+d[0],z=b[1]+d[1]; if(inB(x,z)&&!H[z][x]){H[z][x]=1;cells.push([x,z]);} }
+    g=0; while(sum(H)<n&&g++<200){ const b=pick(cells); if(H[b[1]][b[0]]<L.h) H[b[1]][b[0]]++; }
+    const T=trim(H); if(sum(H)!==n||Math.max(...H.flat())<2||T.length<2||T[0].length<2||!visible(H)) continue;
+    return H;
+  }
+}
+/* gleich, auch wenn verschoben oder auf der Platte gedreht (nicht gespiegelt) */
+const rot=T=>T[0].map((_,x)=>T.map(r=>r[x]).reverse());
+function same(A,B){ let a=trim(A); const b=JSON.stringify(trim(B)); if(!a.length) return false; for(let i=0;i<4;i++){ if(JSON.stringify(a)===b) return true; a=rot(a);} return false; }
+
+/* ---------- Speicher ---------- */
+const KEY='wuerfelkoerper-sterne-v1'; let stars={}, lvl=0, G=null;
+try{ stars=JSON.parse(localStorage.getItem(KEY))||{}; }catch(_){}
+const starHtml=n=>[1,2,3].map(i=>i<=n?'<span class="s">★</span>':'★').join('');
+const MODS=[{id:'holz',t:'Mit Holzwürfeln',d:'Nimm echte Würfel und baue den Körper auf dem Tisch.'},{id:'app',t:'Am Bildschirm',d:'Tippe auf die Platte und setze Würfel.'}];
+function home(){
+  $('setup').hidden=false; $('game').hidden=$('result').hidden=$('plist').hidden=$('pgame').hidden=$('vlist').hidden=true; scrollTo(0,0);
+  $('pSum').textContent=PT.filter((_,i)=>pd[i]).length+' von '+PT.length;
+  $('seg').innerHTML=LV.map((l,i)=>`<button data-l="${i}" class="${i===lvl?'on':''}" aria-pressed="${i===lvl}">${l.t}<small>${l.s}</small></button>`).join('');
+  $('mods').innerHTML=MODS.map((m,i)=>{const s=stars[m.id+lvl]||0;return `<button class="mod" data-m="${m.id}"><span class="num">${'AB'[i]}</span><b>${m.t}</b><span class="stars" aria-label="${s} von 3 Sternen">${starHtml(s)}</span><small>${m.d}</small></button>`;}).join('');
+}
+
+/* ---------- Spiel ---------- */
+const ROUND=5;
+function start(m){ const q=[],seen=new Set(); while(q.length<ROUND){ const H=make(lvl),k=JSON.stringify(trim(H)); if(!seen.has(k)){seen.add(k);q.push(H);} }
+  G={m,q,i:0,right:0}; $('setup').hidden=$('result').hidden=$('vlist').hidden=true; $('game').hidden=false; ask(); }
+function ask(){
+  Object.assign(G,{own:empty(),yaw:YAW,tries:0,done:false,val:'',del:false,hist:[]});
+  $('status').textContent=`Körper ${G.i+1} von ${ROUND}`; $('prog').style.width=100*G.i/ROUND+'%';
+  $('fb').textContent=''; $('fb').className='fb'; $('ex').innerHTML=''; $('next').hidden=true; scrollTo(0,0);
+  $('target').innerHTML=$('own').innerHTML=$('vgr').innerHTML=$('vtool').innerHTML=''; $('duo').firstElementChild.hidden=false;
+  if(G.m[0]==='v') return vask();
+  const app=G.m==='app'; $('duo').className='duo'+(app?' zwei':''); $('ownBox').hidden=!app; $('tT').textContent=app?'Vorlage':'';
+  $('q').innerHTML=app?'Baue den Körper <em>genau nach</em>.':'Baue den Körper mit <em>Holzwürfeln</em>.';
+  $('hint').textContent=app?'Tippe auf ein Feld oder einen Würfel: Es kommt ein Würfel obendrauf. Ziehe, um zu drehen.':'Ziehe am Bild, um den Körper zu drehen.';
+  if(app) tools(); else $('stage').innerHTML='<button class="next" id="built">Ich habe fertig gebaut</button>';
+  paint();
+}
+function tools(){ $('stage').innerHTML=`<div class="tools"><button class="chip${G.del?'':' on'}" data-t="add" aria-pressed="${!G.del}">+ Setzen</button><button class="chip${G.del?' on':''}" data-t="del" aria-pressed="${G.del}">− Wegnehmen</button><button class="chip" data-t="undo">Rückgängig</button></div><button class="next" id="check">Prüfen</button>`; }
+function paint(){
+  const put=(id,svg)=>{ const b=$(id),o=b.querySelector('svg'),t=document.createElement('div'); t.innerHTML=svg; if(o) o.innerHTML=t.firstChild.innerHTML; else { b.append(t.firstChild); wire(b.querySelector('svg'),id); } };
+  if(G.m!=='vbau') put('target',draw(G.q[G.i],G.yaw,{label:'Vorlage',re:G.m==='vzei'}));
+  if(G.m==='app'||G.m==='vbau'){ put('own',draw(G.own,G.yaw,{label:'Dein Bau',re:G.m==='vbau'})); $('cnt').textContent=wort(sum(G.own)); }
+}
+function wire(svg,id){ let p=null;
+  svg.addEventListener('pointerdown',e=>{ const c=e.target.closest('[data-col]'); p={x:e.clientX,y:e.clientY,l:e.clientX,m:false,c:c&&c.dataset.col}; try{svg.setPointerCapture(e.pointerId);}catch(_){} });
+  svg.addEventListener('pointermove',e=>{ if(!p) return; if(!p.m&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<9) return; p.m=true; G.yaw+=(e.clientX-p.l)*.6; p.l=e.clientX; paint(); });
+  svg.addEventListener('pointerup',()=>{ const q=p; p=null; if(q&&!q.m&&q.c&&id==='own') tap(...q.c.split(',').map(Number)); });
+  svg.addEventListener('pointercancel',()=>p=null);
+}
+function tap(x,z){ if(G.done) return; const v=G.own[z][x]+(G.del?-1:1); if(v<0||v>3){ if(v>3) tip('Höher als 3 Würfel geht nicht.'); return; }
+  G.hist.push([x,z,G.own[z][x]]); G.own[z][x]=v; tip(''); paint(); }
+function tip(t){ $('fb').className='fb tip'; $('fb').textContent=t; }
+function end(ok,t){ G.done=true; $('vtool').innerHTML=''; if(ok&&!G.tries) G.right++;
+  $('fb').className='fb '+(ok?'ok':'bad'); $('fb').textContent=t; $('stage').innerHTML='';
+  $('next').hidden=false; $('next').textContent=G.i+1<ROUND?'Nächster Körper':'Fertig'; $('next').scrollIntoView({block:'nearest',behavior:'smooth'}); }
+function check(){
+  if(G.m==='vbau') return vcheckBau();
+  const T=G.q[G.i],a=sum(G.own),b=sum(T); if(!a) return tip('Setze zuerst einen Würfel.');
+  if(same(G.own,T)) return end(true,G.tries?'Jetzt stimmt es!':'Richtig gebaut!');
+  G.tries++; tip(a<b?`Es fehlt noch etwas: Du hast ${wort(a)}, die Vorlage hat ${b}.`:a>b?`Das sind zu viele: Du hast ${wort(a)}, die Vorlage hat ${b}.`:'Die Anzahl stimmt. Aber mindestens ein Würfel steht am falschen Ort.');
+  if(G.tries>=2) $('ex').innerHTML='<b>Hilfe: der Bauplan von oben</b>'+plan(T);
+}
+function askCount(){
+  $('q').innerHTML='Wie viele Würfel hast du <em>gebraucht</em>?';
+  $('stage').innerHTML='<span class="answer" id="val"></span><div class="pad">'+[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(x=>`<button class="key${x==='OK'?' go':''}" data-key="${x}"${x==='⌫'?' aria-label="Löschen"':''}>${x}</button>`).join('')+'</div>';
+}
+function key(x){
+  if(x==='⌫') G.val=G.val.slice(0,-1); else if(x!=='OK'){ if(G.val.length<2) G.val+=x; }
+  else if(G.val){ const n=sum(G.q[G.i]),ok=+G.val===n; end(ok,ok?`Richtig, es sind ${n} Würfel.`:`Es sind ${n} Würfel.`);
+    $('ex').innerHTML='<b>Vergleiche deinen Bau mit dem Bauplan:</b>'+plan(G.q[G.i])+`<p style="margin:8px 0 0">${trim(G.q[G.i]).flat().filter(Boolean).join(' + ')} = <b>${n}</b></p>`; return; }
+  $('val').textContent=G.val;
+}
+function next(){
+  if(++G.i<ROUND) return ask();
+  const s=Math.max(0,G.right-2),k=G.m+lvl; stars[k]=Math.max(stars[k]||0,s); try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(_){}
+  $('game').hidden=true; $('result').hidden=false; scrollTo(0,0);
+  $('rScore').textContent=`${G.right} von ${ROUND}`; $('rStars').innerHTML=starHtml(s);
+  $('rHome').textContent=G.m[0]==='v'?'Zurück zu den Ansichten':'Zurück zur Auswahl'; $('rAgain').textContent=G.m==='vzei'?'Neue Körper zeichnen':'Neue Körper bauen';
+  $('rMsg').textContent=(G.m!=='holz'?'beim ersten Versuch richtig. ':'richtig gezählt. ')+['Übe weiter, es wird besser.','Ein guter Anfang.','Gut gemacht!','Hervorragend!'][s]+(s===3&&lvl<2?' Probiere jetzt die nächste Stufe.':'');
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(d.l){lvl=+d.l;home();} else if(d.m) start(d.m); else if(d.key) key(d.key);
+  else if(d.t==='undo'){ const u=G.hist.pop(); if(u){G.own[u[1]][u[0]]=u[2];paint();} } else if(d.t){G.del=d.t==='del';tools();}
+  else if(b.id==='check') check(); else if(b.id==='built') askCount(); else if(b.id==='next') next();
+  else if(b.id==='quit'||b.id==='rHome') G.m[0]==='v'?vhome():home(); else if(b.id==='rAgain') start(G.m); });
+
+/* ========== Finde die Paare ========== */
+/* Je Aufgabe: welche Bilder gehören zusammen, dann die Bilder (Würfel als x y z) */
+const PT=[["0011","000001101111","001100101110","001100101111","000100101110"],
+["0101","000010100101110","001100101111121","001100101110111","000100101110120"],
+["1010","000001002100110","001011100101102","002012100101102","000001002101111"],
+["0110","000001002010102","000010100101111","001011100101110","001011101200201"],
+["0101","001011100101110111","001011100101102200","000010100101110111","002100101102201211"],
+["120012","000010100101110120","001002003013100101","000010100101200201","000001100101201211","001100101110111121","002003100101102110"],
+["102012","000010020100101110","000001100110200300","000010100101102110","000100101102103111","001100101110111120","001101200201210211"],
+["102021","000010020100101102","000100101102110202","001011101102200201","001002101200201211","001100101102110202","001101200201210220"],
+["202101","000001002003013101","000100101110111120","002100101102103110","000100110200201202","001011100101111121","002102200201202211"],
+["011220","000100101200201211","000001101111201301","003100101102103112","003100101102103113","000100200300301310","000001002100101110"],
+["002112","002012013110111112","010100110111211311","010100101110120121","001010011012110111","010020100110111120","000010100101200210"],
+["101022","001100101110120210","001011100101111211","001100101102110210","011100110111210211","010100110111200300","011021031101110111"],
+["112200","020100110111120130","012101110111112113","011100101102111121","001011021110111211","001010011100101111","000010011100101110"],
+["022110","011101110111121221","020110120200201210","020101102110111120","001011021031120121","000010020030110111","010011101111112211"],
+["102102","021100110120121221","000100101111120121","010101110111112212","011111200201202211","000001002100102110","001011110111211221"],
+["122010","021101111120121220","000010011111112121","001011012110111120","001010011100110120","000001011012111211","001010101110111210"],
+["120102","021101111121220221","000010011100111200","000100101110210220","001011020021022122","021100110111121122","011021100110120121"],
+["120201","000100110111210211","000100101111112211","000010020021110121","011021022101110111","000010100101102111","001011110111120121"],
+["012012","011012100110111112","000010100101111211","010100110111120220","012100101110111112","001010011101110120","011101111112210211"],
+["200211","001010011021121221","011100110111210220","010100110111121200","021100110120121122","000010100110111121","011100110111200210"],
+["21302310","011101111120121220","001100101111210211","000100101111211221","001010101110111120","001101102201210211","002102111112210211","001010011102111112","010020021100110111"],
+["32101230","011101102110111112","001011100101111112","021121200201211221","000001100200210220","010110202210211212","010011101110111120","010011101110111112","002012020021022120"],
+["20320131","000010020120130131","002012021022120121","001011101110111112","011021031100101111","010020021022100110","001002100101110120","010011101110111121","001010011020101201"],
+["02303211","000010110111112212","010110120200201210","000100110111201211","022100101111121122","001010020101110111","011111112200210211","000010110210220221","010011111202211212"],
+["00323112","002010011012102103","020030101111120121","012102110111112211","001010101110111211","000010011110120210","021031100110120121","000100200201211311","000010101110111120"],
+["10231023","000100110111200201210","001010100101110111121","000010011012020021121","010011012102111112211","001011020021110111121","001010011100101111211","001011012110111112212","021100110111112120121"],
+["21210033","000010011110111211212","012110111112201210211","011021101111200201211","000010100101110210220","002100101102200201211","010020110120121200210","002101102110111112120","001002010011020021120"],
+["33102201","011012013102110111112","000100110111200210310","001002100101102201211","010100101110120210220","001101102103110111112","010100110200210211300","001011101111121210211","001011101111120121211"],
+["10123320","011101102110111210211","001011110111112121122","011021101102110111112","001011100101102111112","000010011100110111120","010011100101110111210","001010011012101110111","000001100101102111211"],
+["31103202","000100101110111210211","003100101102103113201","010110120210300310311","001100101111121131221","001011012100101110111","001011100101110111210","013101110111112113123","000010011100110111121"]];
+
+const PKEY='wuerfelkoerper-paare-v1'; let pd={}, PG=null;
+try{ pd=JSON.parse(localStorage.getItem(PKEY))||{}; }catch(_){}
+const cubes=q=>q.match(/.../g).map(c=>[...c].map(Number));
+const DIR=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], KS=.36;
+/* M = Drehmatrix (frei drehen) oder null (Schrägbild wie im Buch); lines = Würfelkanten zeigen */
+function body(C,M,lines){
+  const has=new Set(C.map(c=>c.join())), m=[0,1,2].map(i=>(Math.min(...C.map(c=>c[i]))+Math.max(...C.map(c=>c[i]))+1)/2);
+  const e=M||[[1,0,-KS],[0,1,-KS],[KS,KS,1]], T=p=>e.map(r=>r[0]*(p[0]-m[0])+r[1]*(p[1]-m[1])+r[2]*(p[2]-m[2]));
+  const all=C.flatMap(c=>[0,1,2,3,4,5,6,7].map(b=>T([c[0]+(b&1),c[1]+(b>>1&1),c[2]+(b>>2)])));
+  const x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0])),y0=Math.min(...all.map(p=>p[1])),y1=Math.max(...all.map(p=>p[1]));
+  const s=M?30:Math.min(34,148/Math.max(x1-x0,y1-y0)), cx=M?0:(x0+x1)/2, cy=M?0:(y0+y1)/2, S=p=>{const q=T(p);return [80+(q[0]-cx)*s,80-(q[1]-cy)*s];};
+  const f=a=>a.map(v=>v.toFixed(1)).join(','); let h='';
+  const L=lines?[[150,108,62],[238,212,166]]:[[104,108,116],[222,224,228]];
+  C.map(c=>[c,T(c.map(v=>v+.5))[2]]).sort((a,b)=>a[1]-b[1]).forEach(([c])=>DIR.forEach(n=>{
+    if(has.has(c.map((v,i)=>v+n[i]).join())) return;
+    const nz=e[2][0]*n[0]+e[2][1]*n[1]+e[2][2]*n[2]; if(nz<=1e-6) return;
+    const l=M?Math.max(0,Math.min(1,.42+.58*(e[1][0]*n[0]+e[1][1]*n[1]+e[1][2]*n[2])-.3*(e[0][0]*n[0]+e[0][1]*n[1]+e[0][2]*n[2]))):n[1]?1:n[2]?.5:.12;
+    const col=`rgb(${L[0].map((v,i)=>Math.round(v+(L[1][i]-v)*l)).join()})`, a=n.findIndex(v=>v), u=(a+1)%3, w=(a+2)%3;
+    const P=(i,j)=>{const p=c.slice(); p[a]+=n[a]>0?1:0; p[u]+=i; p[w]+=j; return p;}, Q=[P(0,0),P(1,0),P(1,1),P(0,1)].map(S);
+    h+=`<polygon points="${Q.map(f).join(' ')}" fill="${col}" stroke="${col}" stroke-width=".7"/>`;
+    [[w,-1],[u,1],[w,1],[u,-1]].forEach(([ax,d],k)=>{ const g=c.slice(); g[ax]+=d; const flat=has.has(g.join())&&!has.has(g.map((v,i)=>v+n[i]).join());
+      if(flat&&!lines) return; const A=Q[k],B=Q[(k+1)%4]; h+=`<path class="ln" d="M${f(A)}L${f(B)}"/>`; });
+  }));
+  return `<svg viewBox="0 0 160 160" role="img" aria-label="Würfelkörper">${h}</svg>`;
+}
+const only=id=>{ ['setup','game','result','plist','pgame','vlist'].forEach(s=>$(s).hidden=s!==id); scrollTo(0,0); };
+const PLV=[['Leicht',0,10,'Die Körper stehen. Sie sind nur gedreht.'],['Mittel',10,20,'Die Körper sind auch gekippt.'],['Sehr schwierig',20,30,'8 Bilder. Achtung: Es hat auch Spiegelbilder!']], abc=i=>'ABCDEFGH'[i];
+function plist(){ only('plist');
+  $('pEx').innerHTML=[EXP,EXP.map(c=>[c[2],c[1],2-c[0]])].map(q=>body(q,null,true)).join('');
+  $('pGroups').innerHTML='<h2>Wähle die Stufe</h2><div class="mods">'+PLV.map((g,l)=>{ const n=PT.slice(g[1],g[2]).filter((_,k)=>pd[g[1]+k]).length;
+    return `<button class="mod" data-pr="${l}"><span class="num">${l+1}</span><b>${g[0]}</b><span class="stars" style="font-size:16px;color:var(--soft);letter-spacing:0">${n} von ${g[2]-g[1]} gelöst</span><small>${g[3]}</small></button>`; }).join('')+'</div>';
+}
+const EXP=[[0,0,1],[1,0,1],[2,0,1],[0,1,1],[2,0,2]];
+const mix=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=ri(0,i); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+/* Zufällige Reihenfolge: zuerst die noch nicht gelösten Aufgaben, keine kommt doppelt */
+let PQ=[], pn=0;
+function prun(l){ const all=mix(PT.map((_,i)=>i).slice(PLV[l][1],PLV[l][2])); PQ=[...all.filter(i=>!pd[i]),...all.filter(i=>pd[i])]; pn=0; pstart(PQ[0]); }
+function pstart(i){ only('pgame'); const o=mix([...PT[i][0]].map((_,k)=>k)), p=o.map(k=>PT[i][0][k]).join(''), f=o.map(k=>PT[i][k+1]); PG={i,p,f,sel:null,ok:[],err:0};
+  $('pStat').textContent=`Aufgabe ${pn+1} von ${PQ.length}`; $('pFb').textContent=''; $('pNext').hidden=true;
+  $('pHint').textContent=i>=20?'Achtung: Ein Spiegelbild ist nicht der gleiche Körper!':'Kein Würfel ist ganz versteckt.';
+  $('pGrid').className='pgrid n'+f.length; ppaint(); }
+const plines=i=>i<25;
+function ppaint(){
+  const G=PG; $('pGrid').innerHTML=G.f.map((q,i)=>{ const k=G.ok.findIndex(o=>o.includes(i));
+    return `<button data-pf="${i}" class="${k>=0?'ok':G.sel===i?'sel':''}"${k>=0?' disabled':''} aria-pressed="${G.sel===i}">${body(cubes(q),null,plines(G.i))}<b>${abc(i)}</b></button>`; }).join('');
+  $('pPairs').textContent=G.ok.map(o=>abc(o[0])+' ↔ '+abc(o[1])).join('      ');
+  const t=G.sel!==null; $('pTurn').hidden=!t; if(t) $('pTurn').textContent=`Hilfe: Körper ${abc(G.sel)} drehen`; $('pBox').hidden=true;
+}
+function ptap(i){ const G=PG; $('pFb').textContent='';
+  if(G.sel===null||G.sel===i){ G.sel=G.sel===i?null:i; return ppaint(); }
+  const a=Math.min(G.sel,i),b=Math.max(G.sel,i);
+  if(G.p[a]===G.p[b]){ G.ok.push([a,b]); G.sel=null; $('pFb').className='fb ok'; $('pFb').textContent=`Richtig: ${abc(a)} und ${abc(b)} sind gleich.`; ppaint();
+    if(G.ok.length*2===G.f.length){ pd[G.i]=Math.max(pd[G.i]||0,G.err?1:2); try{localStorage.setItem(PKEY,JSON.stringify(pd));}catch(_){}
+      $('pFb').textContent=G.err?'Geschafft! Alle Paare gefunden.':'Super! Alles ohne Fehler.'; $('pNext').hidden=false; $('pNext').textContent=pn+1<PQ.length?'Nächste Aufgabe':'Fertig'; $('pNext').scrollIntoView({block:'nearest',behavior:'smooth'}); }
+  } else { G.err++; G.sel=null; ppaint(); $('pFb').className='fb bad'; $('pFb').textContent=`${abc(a)} und ${abc(b)} sind nicht der gleiche Körper.`; }
+}
+function pturn(){ const C=cubes(PG.f[PG.sel]); $('pBoxT').textContent='Körper '+abc(PG.sel); $('pBox').hidden=false;
+  const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+  const rx=d=>{const c=Math.cos(rad(d)),s=Math.sin(rad(d));return [[1,0,0],[0,c,-s],[0,s,c]];}, ry=d=>{const c=Math.cos(rad(d)),s=Math.sin(rad(d));return [[c,0,s],[0,1,0],[-s,0,c]];};
+  let M=mm(rx(20),ry(-20)),p=null; const L=plines(PG.i); $('p3d').innerHTML=body(C,M,L); const v=$('p3d').firstChild;
+  v.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY];try{v.setPointerCapture(e.pointerId);}catch(_){}});
+  v.addEventListener('pointermove',e=>{ if(!p) return; M=mm(mm(rx((e.clientY-p[1])*.7),ry((e.clientX-p[0])*.7)),M); p=[e.clientX,e.clientY]; const t=document.createElement('div'); t.innerHTML=body(C,M,L); v.innerHTML=t.firstChild.innerHTML; });
+  ['pointerup','pointercancel'].forEach(t=>v.addEventListener(t,()=>p=null)); $('pBox').scrollIntoView({block:'nearest',behavior:'smooth'}); }
+document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(d.pl) plist(); else if(d.ph) home(); else if(d.pr) prun(+d.pr); else if(d.pf) ptap(+d.pf);
+  else if(b.id==='pTurn') pturn(); else if(b.id==='pNext') ++pn<PQ.length?pstart(PQ[pn]):plist(); });
+
+/* ========== Drei Ansichten ========== */
+const VN=['von vorne','von rechts','von oben'], VC=['#CDA36E','#B08455','#EED4A6'];
+/* Ansicht als Tabelle: 0 = leer, sonst wie nah die Fläche ist. Ungleiche Nachbarn = fette Kante */
+function view(H,k){ return empty().map((r,i)=>r.map((_,c)=>{
+  if(k===2) return H[i][c];
+  const y=N-1-i; for(let t=N-1;t>=0;t--) if((k===0?H[t][c]:H[N-1-c][t])>y) return t+1; return 0; })); }
+const inside=(F,r,c)=>r>=0&&c>=0&&r<N&&c<N&&F[r][c]?1:0;
+/* Kante "v r c": zwischen Spalte c und c+1; "h r c": zwischen Zeile r und r+1 */
+function bold(D){ const E=new Set(); for(let r=0;r<N;r++) for(let c=0;c<N;c++){ if(!D[r][c]) continue;
+  if(inside(D,r,c+1)&&D[r][c]!==D[r][c+1]) E.add(`v ${r} ${c}`); if(inside(D,r+1,c)&&D[r][c]!==D[r+1][c]) E.add(`h ${r} ${c}`); } return E; }
+/* Form und Kanten ohne Lage auf dem Raster */
+function sig(F,E){ const p=[]; F.forEach((r,i)=>r.forEach((v,c)=>v&&p.push([i,c]))); const a=Math.min(...p.map(x=>x[0])),b=Math.min(...p.map(x=>x[1]));
+  return [p.map(x=>(x[0]-a)+'.'+(x[1]-b)).join(), [...E].filter(e=>valid(F,e)).map(e=>{const [t,r,c]=e.split(' ');return t+(r-a)+'.'+(c-b);}).sort().join()]; }
+const valid=(F,e)=>{const [t,r,c]=e.split(' ');return inside(F,+r,+c)&&inside(F,+r+(t==='h'),+c+(t==='v'));};
+function grid(F,E,k,o=''){ const s=40,q=6,X=c=>q+c*s; let h='';
+  F.forEach((r,i)=>r.forEach((v,c)=>{ if(v) h+=`<rect x="${X(c)}" y="${X(i)}" width="${s}" height="${s}" fill="${VC[k]}"/>`; }));
+  const L=(cl,a,b,c,d)=>`<line class="${cl}" x1="${X(a)}" y1="${X(b)}" x2="${X(c)}" y2="${X(d)}"/>`; let th='',fa='';
+  for(let i=0;i<=N;i++) for(let c=0;c<N;c++){ // waagrecht oberhalb Zeile i, senkrecht links von Spalte i
+    const a=inside(F,i-1,c)+inside(F,i,c), b=inside(F,c,i-1)+inside(F,c,i);
+    if(a===1||E.has(`h ${i-1} ${c}`)&&a===2) fa+=L('gf',c,i,c+1,i); else th+=L(a?'gt':'gl',c,i,c+1,i);
+    if(b===1||E.has(`v ${c} ${i-1}`)&&b===2) fa+=L('gf',i,c,i,c+1); else th+=L(b?'gt':'gl',i,c,i,c+1); }
+  return `<svg viewBox="0 0 172 172" ${o} role="img" aria-label="Ansicht ${VN[k]}">${h}${th}${fa}</svg>`; }
+const three=(H,cls)=>[0,1,2].map(k=>{const D=view(H,k);return `<div class="vw ${cls?cls[k]:''}"><b>${VN[k]}</b>${grid(D,bold(D),k)}</div>`;}).join('');
+
+const VM=[{id:'vzei',t:'Ansichten zeichnen',d:'Du siehst den Körper. Zeichne die 3 Ansichten.'},{id:'vbau',t:'Körper bauen',d:'Du siehst die 3 Ansichten. Baue den Körper.'}];
+function vhome(){ only('vlist');
+  $('vseg').innerHTML=LV.map((l,i)=>`<button data-vl="${i}" class="${i===lvl?'on':''}" aria-pressed="${i===lvl}">${l.t}<small>${l.s}</small></button>`).join('');
+  $('vmods').innerHTML=VM.map((m,i)=>{const s=stars[m.id+lvl]||0;return `<button class="mod" data-m="${m.id}"><span class="num">${i+1}</span><b>${m.t}</b><span class="stars" aria-label="${s} von 3 Sternen">${starHtml(s)}</span><small>${m.d}</small></button>`;}).join('');
+  $('vEx').innerHTML=draw(EX,YAW,{re:1}); $('vEx3').innerHTML=three(EX); }
+function vask(){
+  if(G.m==='vzei'){
+    $('duo').className='duo'; $('ownBox').hidden=true; $('tT').textContent='';
+    $('q').innerHTML='Zeichne die <em>3 Ansichten</em>.';
+    $('hint').textContent='Am Rand sind die Kanten immer fett. Innen musst du die fetten Kanten selber setzen.';
+    G.F=[0,1,2].map(empty); G.E=[0,1,2].map(()=>new Set()); G.st=[null,null,null]; G.tool='f'; vtools(); vgrids();
+  } else {
+    $('duo').className='duo'; $('ownBox').hidden=false; $('duo').firstElementChild.hidden=true; $('tT').textContent=''; $('vgr').className='vgrid drei';
+    $('q').innerHTML='Baue den Körper <em>zu diesen Ansichten</em>.'; $('vgr').innerHTML=three(G.q[G.i]);
+    $('hint').textContent='Tippe auf ein Feld oder einen Würfel: Es kommt ein Würfel obendrauf. Ziehe, um zu drehen.'; tools();
+  }
+  paint();
+}
+function vtools(){ $('vtool').innerHTML=`<div class="tools"><button class="chip${G.tool==='f'?' on':''}" data-vt="f" aria-pressed="${G.tool==='f'}">Feld ausmalen</button><button class="chip${G.tool==='k'?' on':''}" data-vt="k" aria-pressed="${G.tool==='k'}">Kante fett</button></div>`; $('stage').innerHTML='<button class="next" id="vcheck">Prüfen</button>'+(G.tries>=2?'<button class="tipbtn" id="vsol">Lösung zeigen</button>':''); }
+function vgrids(){ $('vgr').className='vgrid'; $('vgr').innerHTML=[0,1,2].map(k=>{const s=G.st[k];return `<div class="vw ${s?s[0]:''}"><b>${VN[k]}</b>${grid(G.F[k],G.E[k],k,`data-g="${k}"`)}${s&&s[1]?`<p>${s[1]}</p>`:''}</div>`;}).join(''); }
+function vtap(e,svg){ const k=+svg.dataset.g; if(G.done||G.st[k]&&G.st[k][0]==='ok') return;
+  const b=svg.getBoundingClientRect(),x=((e.clientX-b.left)/b.width*172-6)/40,y=((e.clientY-b.top)/b.height*172-6)/40,F=G.F[k]; G.st[k]=null; tip('');
+  if(G.tool==='f'){ const c=Math.floor(x),r=Math.floor(y); if(r<0||c<0||r>=N||c>=N) return; F[r][c]=F[r][c]?0:1; G.E[k]=new Set([...G.E[k]].filter(q=>valid(F,q))); }
+  else { const c=[]; for(let r=0;r<N;r++) for(let i=0;i<N;i++){ if(valid(F,`v ${r} ${i}`)) c.push([Math.hypot(x-i-1,Math.max(0,Math.abs(y-r-.5)-.4)),`v ${r} ${i}`]); if(valid(F,`h ${r} ${i}`)) c.push([Math.hypot(y-r-1,Math.max(0,Math.abs(x-i-.5)-.4)),`h ${r} ${i}`]); }
+    c.sort((a,b)=>a[0]-b[0]); if(!c.length||c[0][0]>.45) return tip('Tippe auf eine Kante zwischen zwei ausgemalten Feldern.'); const q=c[0][1]; G.E[k].has(q)?G.E[k].delete(q):G.E[k].add(q); }
+  vgrids(); }
+function vcheck(){ const H=G.q[G.i];
+  if(G.F.some(F=>!F.flat().some(Boolean))) return tip('Zeichne zuerst alle 3 Ansichten.');
+  G.st=[0,1,2].map(k=>{ const D=view(H,k),a=sig(G.F[k],G.E[k]),b=sig(D,bold(D)); if(a[0]!==b[0]) return ['bad','Die Form stimmt noch nicht.'];
+    if(a[1]===b[1]) return ['ok','Richtig!']; const A=a[1].split(',').filter(Boolean),B=b[1].split(',').filter(Boolean);
+    return ['bad','Die Form stimmt. '+(A.some(q=>!B.includes(q))?'Aber eine fette Kante ist am falschen Ort.':'Aber es fehlt noch eine fette Kante.')]; });
+  vgrids(); if(G.st.every(s=>s[0]==='ok')) return end(true,G.tries?'Jetzt stimmt alles!':'Alle 3 Ansichten sind richtig!');
+  G.tries++; vtools(); tip('Verbessere die roten Ansichten.'); }
+function vsol(){ const H=G.q[G.i]; [0,1,2].forEach(k=>{ const D=view(H,k); G.F[k]=D; G.E[k]=bold(D); G.st[k]=['','']; }); vgrids(); end(false,'So sehen die 3 Ansichten aus.'); }
+function vcheckBau(){ const T=G.q[G.i]; if(!sum(G.own)) return tip('Setze zuerst einen Würfel.');
+  const ok=[0,1,2].map(k=>{const A=view(G.own,k),B=view(T,k);return sig(A,bold(A)).join('|')===sig(B,bold(B)).join('|');});
+  $('vgr').innerHTML=three(T,ok.map(o=>o?'ok':'bad'));
+  if(ok.every(Boolean)){ $('ex').innerHTML=''; return end(true,G.tries?'Jetzt stimmt es!':'Richtig gebaut!'); }
+  G.tries++; tip('Noch nicht richtig: '+VN.filter((_,k)=>!ok[k]).join(', ')+'.');
+  $('ex').innerHTML='<b>So sieht dein Bau aus:</b><div class="vgrid drei">'+three(G.own,ok.map(o=>o?'ok':'bad'))+'</div>'+(G.tries>=3?'<p style="margin:10px 0 0"><b>Hilfe: der Bauplan von oben</b></p>'+plan(T):''); }
+document.addEventListener('click',e=>{ const g=e.target.closest('svg[data-g]'); if(g) return vtap(e,g); const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(d.vh) vhome(); else if(d.vl){lvl=+d.vl;vhome();} else if(d.vt){G.tool=d.vt;vtools();} else if(b.id==='vcheck') vcheck(); else if(b.id==='vsol') vsol(); });
+const EX=empty(); EX[1][1]=2; EX[1][2]=1; EX[2][1]=1; EX[2][2]=1; EX[2][3]=1;
+$('exA').innerHTML='<h3>Körper</h3>'+draw(EX,YAW); $('exB').innerHTML='<h3>Bauplan</h3>'+plan(EX);
+home();
+</script>
+</template>
+<script>
+(function(){
+  // Die gewählte Übung wird erst beim Antippen geladen
+  var t=document.getElementById('t-'+location.hash.slice(1));
+  addEventListener('hashchange',function(){ location.reload(); });
+  if(!t) return;
+  document.getElementById('wahl').remove(); document.getElementById('s0').remove();
+  document.body.appendChild(document.importNode(t.content,true));
+})();
+</script>
+</body>
+</html>
